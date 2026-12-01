@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>回送ナビ 依頼の一覧と進み具合（12/2 朝）</title>
+<style>
+body{margin:0;background:#fff;color:#1d2330;font-family:"Hiragino Sans","BIZ UDPGothic",sans-serif;line-height:1.6}
+.wrap{max-width:820px;margin:0 auto;padding:16px}
+.printbar{display:flex;justify-content:flex-end;margin-bottom:8px}
+.printbtn{font-size:15px;padding:8px 14px;border:1px solid #2f6fd6;background:#2f6fd6;color:#fff;border-radius:8px}
+h1{font-size:21px;margin:4px 0 2px}h2{font-size:17px;margin:22px 0 8px;border-left:5px solid #2f6fd6;padding-left:8px}
+.sub{color:#5b6474;font-size:13px;margin:0 0 10px}
+.tbl{overflow-x:auto}td,th{word-break:break-word}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px}
+th,td{border:1px solid #d9dee5;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f6f8fb}
+td.n{text-align:right;white-space:nowrap}.best{background:#e3f4e6;font-weight:700}.warn{color:#b3261e;font-weight:700}
+.done{color:#1e7b34;font-weight:700}.wait{color:#b26a00;font-weight:700}.todo{color:#5b6474;font-weight:700}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin:6px 0}
+.box{flex:1 1 130px;border:2px solid #2f6fd6;border-radius:10px;padding:8px;font-size:13.5px;background:#f3f7ff}
+.box b{display:block;font-size:14.5px;margin-bottom:2px}
+.box.me{border-color:#e07a00;background:#fff6ea}
+.arr{align-self:center;font-size:20px;color:#2f6fd6}
+.you{border:2px solid #e07a00;border-radius:10px;padding:10px 14px;background:#fff6ea}
+.you ol{margin:4px 0 0 18px;padding:0}
+ul{margin:4px 0 0 18px;padding:0}
+@page{size:A4;margin:36mm 32mm}
+@media print{.printbar{display:none!important}body{font-size:11px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.wrap{padding:0;max-width:none}.tbl{overflow:visible!important}table{min-width:0!important;width:100%;table-layout:fixed;font-size:9.5px}tr{break-inside:avoid}th,td{padding:2px 3px;word-break:break-all}td.n{white-space:normal}h1{font-size:16px}h2{font-size:13px;break-after:avoid}.box{font-size:9.5px;padding:4px}.box b{font-size:10.5px}.flow,.you{break-inside:avoid}}
+</style></head>
+<body><div class="wrap">
+<div class="printbar"><button type="button" class="printbtn" onclick="window.print()">この表を印刷する</button></div>
+<h1>回送ナビ　依頼の一覧と進み具合</h1>
+<p class="sub">2026年12月2日 朝7時半の時点。11/30〜12/2に頼んだことを、頼んだ順に並べています。</p>
+
+<h2>1. 新しいやり方（図）</h2>
+<div class="flow">
+ <div class="box me"><b>① あなた</b>iPhoneで気づいたことを、思いついた時にそのまま送る（「インプット用」でためてもよい）</div>
+ <div class="arr">→</div>
+ <div class="box"><b>② チャットのClaude</b>記号を付けて一覧にする。迷う所はおすすめで決める</div>
+ <div class="arr">→</div>
+ <div class="box"><b>③ 伝言板</b>Claude Codeへの依頼を書く</div>
+ <div class="arr">→</div>
+ <div class="box"><b>④ Claude Code</b>よく考えて作る → 別の担当が確かめる → 公開 → Claude宛に報告</div>
+ <div class="arr">→</div>
+ <div class="box me"><b>⑤ あなた</b>本人にしかできないことだけを、○で返す</div>
+</div>
+<ul>
+ <li>あなたに聞くのは「iPhoneの実物でしか確かめられないこと」と「ログイン・お金・削除・公開範囲など、あなたの判断が要ること」だけです。</li>
+ <li>画面の幅・文字・名前の変更などは、Claude Codeが試しの画面で自分で確かめます。あなたの○×は要りません。</li>
+ <li>あなたが頼んだことは、この一覧で全部たどれます。忘れても大丈夫です。</li>
+</ul>
+
+<h2>2. 頼んだことの流れ（時系列）</h2>
+<div class="tbl"><table>
+<colgroup><col style="width:15%"><col style="width:55%"><col style="width:30%"></colgroup><tr><th>日時</th><th>頼んだこと</th><th>状態</th></tr>
+<tr><td>11/30 14:46</td><td>ログインが途中で切れないように。外した人はその場で使えなくする</td><td class="done">済み</td></tr>
+<tr><td>12/1 6:22</td><td>ログインの長さを「24時間→1か月」に（回送ナビだけ）</td><td class="done">済み</td></tr>
+<tr><td>12/1 18:07</td><td>【最優先】データベースの1日の読み取りの上限を超えて止まった件を直す</td><td class="wait">1つめの直しは公開済み。9時以降に減ったかを確かめて続き</td></tr>
+<tr><td>12/1 18:10</td><td>小さい直し・大きい作業 S〜AG の14件（下の表）</td><td class="wait">10件済み・4件これから</td></tr>
+<tr><td>12/1 20:16</td><td>作業のやり方3つ：区切りごとに新しい会話／仕上げは別の担当が確かめる／スーパーパワーズを試す</td><td class="done">済み（12/2 1:35 回送ナビだけで使う形に）</td></tr>
+<tr><td>12/1 20:41</td><td>AH：作る前の質問は、選択式3〜5問をまとめて1回。小さい直しは省く</td><td class="done">済み</td></tr>
+<tr><td>12/2 6:30</td><td>報告は「Claude宛」に書く（Muse宛に書かれていたため）</td><td class="done">伝言済み</td></tr>
+<tr><td>12/2 7:23</td><td>この一覧と、確認を減らす新しいやり方を作る</td><td class="done">この紙</td></tr>
+</table></div>
+
+<h2>3. S〜AH の一つずつ</h2>
+<div class="tbl"><table>
+<colgroup><col style="width:9%"><col style="width:63%"><col style="width:14%"><col style="width:14%"></colgroup><tr><th>記号</th><th>中身（短く）</th><th>状態</th><th>版</th></tr>
+<tr><td>S</td><td>長押しで文字が選ばれ、iPhoneのメニューが出るのを止める（入力欄は今まで通り）</td><td class="done">済み</td><td>12-01a</td></tr>
+<tr><td>T</td><td>パソコンの「出入り情報」の窓を、ほかの窓と同じ幅に</td><td class="done">済み</td><td>12-02a</td></tr>
+<tr><td>U</td><td>窓の題名「◯◯を直す」→「◯◯を入力」</td><td class="done">済み</td><td>12-01a</td></tr>
+<tr><td>V</td><td>パソコンで横に長いボタン・帯を、真ん中寄せの短い幅に（スマホはそのまま）</td><td class="done">済み</td><td>12-02a</td></tr>
+<tr><td>W</td><td>同意書を読み上げた後も「同意して使う」が押せるように</td><td class="done">済み</td><td>12-02a</td></tr>
+<tr><td>X</td><td>同意書の文を新しい文に</td><td class="done">済み</td><td>12-01a</td></tr>
+<tr><td>Y</td><td>入口のピンの説明を、あなたの画面録画どおりに作り直す（2案から選ぶ）</td><td class="todo">これから</td><td></td></tr>
+<tr><td>Z</td><td>名前を「お知らせ/通知」に。管理者メニューの同じ入口は消す</td><td class="done">済み</td><td>12-02a</td></tr>
+<tr><td>AA</td><td>新着メモを3件だけでなく全部、指でスクロールして見られるように</td><td class="todo">これから</td><td></td></tr>
+<tr><td>AB</td><td>登録・修正を途中で閉じても続きから。「登録中」の札。書きかけの文も消えないように</td><td class="todo">これから</td><td></td></tr>
+<tr><td>AC</td><td>メモの中の長い地図のリンクを「📍 ◯◯でスタート」に</td><td class="done">済み</td><td>12-02a</td></tr>
+<tr><td>AD</td><td>メモの電話番号（間が空いた形も）を押すと電話がかけられる</td><td class="done">済み</td><td>12-02a</td></tr>
+<tr><td>AE</td><td>ログインの長さを1か月に</td><td class="done">済み</td><td>12/1</td></tr>
+<tr><td>AF</td><td>シフト表はログインを聞かれない理由を調べ、同じ仕組みを回送ナビにも</td><td class="todo">これから</td><td></td></tr>
+<tr><td>AG</td><td>拠点名を長押しすると、その支店までナビが始まる</td><td class="done">済み</td><td>12-02a</td></tr>
+<tr><td>AH</td><td>作る前の質問は、選択式でまとめて1回</td><td class="done">済み</td><td>12/1</td></tr>
+</table></div>
+<ul><li>次の直しは「AI」から記号を付けます。</li><li>これからの順番：データベースの読み取りの確認 → AA → AB → AF → Y。</li></ul>
+
+<h2>4. あなたがやること（これだけ）</h2>
+<div class="you"><ol>
+ <li><b>9時を過ぎたら</b>、iPhoneのClaudeアプリの「Code」で「回送Navi続き」を開き、「○」とだけ送る。</li>
+ <li><b>iPhoneの実物でしか確かめられない3つ</b>（使うついでで大丈夫。おかしい時だけ教えてください）
+  <ul><li>どこを長押ししても、コピーなどのメニューが出ない</li>
+  <li>メモの電話番号を押すと、電話がかけられる</li>
+  <li>拠点名を長押しすると、支店までナビが始まる</li></ul></li>
+</ol></div>
+<p class="sub">これ以外の確かめ（幅・名前・リンクの表示など）は、Claude Codeが自分で確かめて報告します。</p>
+</div></body></html>
