@@ -29,7 +29,7 @@ ul{margin:4px 0 0 18px;padding:0}
 <body><div class="wrap">
 <div class="printbar"><button type="button" class="printbtn" onclick="window.print()">この表を印刷する</button></div>
 <h1>回送ナビ　依頼の一覧と進み具合</h1>
-<p class="sub">2026年12月2日 朝7時半の時点。11/30〜12/2に頼んだことを、頼んだ順に並べています。</p>
+<p class="sub">2026年12月2日 11時半の時点。11/30〜12/2に頼んだことを、頼んだ順に並べています。</p>
 
 <h2>1. 新しいやり方（図）</h2>
 <div class="flow">
@@ -54,8 +54,8 @@ ul{margin:4px 0 0 18px;padding:0}
 <colgroup><col style="width:15%"><col style="width:55%"><col style="width:30%"></colgroup><tr><th>日時</th><th>頼んだこと</th><th>状態</th></tr>
 <tr><td>11/30 14:46</td><td>ログインが途中で切れないように。外した人はその場で使えなくする</td><td class="done">済み</td></tr>
 <tr><td>12/1 6:22</td><td>ログインの長さを「24時間→1か月」に（回送ナビだけ）</td><td class="done">済み</td></tr>
-<tr><td>12/1 18:07</td><td>【最優先】データベースの1日の読み取りの上限を超えて止まった件を直す</td><td class="wait">1つめの直しは公開済み。9時以降に減ったかを確かめて続き</td></tr>
-<tr><td>12/1 18:10</td><td>小さい直し・大きい作業 S〜AG の14件（下の表）</td><td class="wait">10件済み・4件これから</td></tr>
+<tr><td>12/1 18:07</td><td>【最優先】データベースの1日の読み取りの上限を超えて止まった件を直す</td><td class="done">済み：1日約740万行 → 検索はほぼ0、新着は1回約3900行→7行（12/2 9:55）</td></tr>
+<tr><td>12/1 18:10</td><td>小さい直し・大きい作業 S〜AG の14件（下の表）</td><td class="wait">12件済み・2件これから（AF・Y）</td></tr>
 <tr><td>12/1 20:16</td><td>作業のやり方3つ：区切りごとに新しい会話／仕上げは別の担当が確かめる／スーパーパワーズを試す</td><td class="done">済み（12/2 1:35 回送ナビだけで使う形に）</td></tr>
 <tr><td>12/1 20:41</td><td>AH：作る前の質問は、選択式3〜5問をまとめて1回。小さい直しは省く</td><td class="done">済み</td></tr>
 <tr><td>12/2 6:30</td><td>報告は「Claude宛」に書く（Muse宛に書かれていたため）</td><td class="done">伝言済み</td></tr>
@@ -73,8 +73,8 @@ ul{margin:4px 0 0 18px;padding:0}
 <tr><td>X</td><td>同意書の文を新しい文に</td><td class="done">済み</td><td>12-01a</td></tr>
 <tr><td>Y</td><td>入口のピンの説明を、あなたの画面録画どおりに作り直す（2案から選ぶ）</td><td class="todo">これから</td><td></td></tr>
 <tr><td>Z</td><td>名前を「お知らせ/通知」に。管理者メニューの同じ入口は消す</td><td class="done">済み</td><td>12-02a</td></tr>
-<tr><td>AA</td><td>新着メモを3件だけでなく全部、指でスクロールして見られるように</td><td class="todo">これから</td><td></td></tr>
-<tr><td>AB</td><td>登録・修正を途中で閉じても続きから。「登録中・修正中」の札を誰の分かも出してみんなの画面に。誰でも引き継げて、2人同時はできない。書きかけの文も消えないように（12/2 8:20 追加）</td><td class="todo">これから</td><td></td></tr>
+<tr><td>AA</td><td>新着メモを3件だけでなく全部、指でスクロールして見られるように</td><td class="done">済み</td><td>12-02b</td></tr>
+<tr><td>AB</td><td>登録・修正を途中で閉じても続きから。「登録中・修正中」の札を誰の分かも出してみんなの画面に。誰でも引き継げて、2人同時はできない。書きかけの文も消えないように（12/2 8:20 追加）</td><td class="done">済み</td><td>12-02h</td></tr>
 <tr><td>AC</td><td>メモの中の長い地図のリンクを「📍 ◯◯でスタート」に</td><td class="done">済み</td><td>12-02a</td></tr>
 <tr><td>AD</td><td>メモの電話番号（間が空いた形も）を押すと電話がかけられる</td><td class="done">済み</td><td>12-02a</td></tr>
 <tr><td>AE</td><td>ログインの長さを1か月に</td><td class="done">済み</td><td>12/1</td></tr>
@@ -82,7 +82,7 @@ ul{margin:4px 0 0 18px;padding:0}
 <tr><td>AG</td><td>拠点名を長押しすると、その支店までナビが始まる</td><td class="done">済み</td><td>12-02a</td></tr>
 <tr><td>AH</td><td>作る前の質問は、選択式でまとめて1回</td><td class="done">済み</td><td>12/1</td></tr>
 </table></div>
-<ul><li>次の直しは「AI」から記号を付けます。</li><li>これからの順番：データベースの読み取りの確認 → AA → AB → AF → Y。</li></ul>
+<ul><li>次の直しは「AI」から記号を付けます。</li><li>これからの順番：AF → Y。明日、1日分の読み取りを見て「今日の読み取りの量」を出すかを決める。</li></ul>
 
 <h2>4. あなたがやること（これだけ）</h2>
 <div class="you"><ol>
