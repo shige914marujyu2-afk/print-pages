@@ -80,8 +80,7 @@ th.shuku{color:var(--sun);background:#fde8eb}
 .plans button.on{background:var(--acc);color:#fff}
 .plans .plandesc{flex-basis:100%;font-size:14px}
 .mkbtn{display:flex;align-items:center;justify-content:center;gap:12px}
-.pulse{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#fff;color:var(--acc);font-size:15px;animation:pls 1.2s ease-in-out infinite}
-@keyframes pls{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.8);opacity:1}50%{box-shadow:0 0 0 9px rgba(255,255,255,0);opacity:.55}}
+.pulse{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#fff;color:var(--acc);font-size:15px}
 #mkPop{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10001;display:flex;align-items:center;justify-content:center;padding:16px}
 #mkPop .pop{background:#fff;border-radius:16px;padding:20px 16px;width:min(360px,100%);text-align:center;font-size:17px;line-height:1.6}
 #mkPop .spin{width:46px;height:46px;border:5px solid #eee;border-top-color:var(--acc);border-radius:50%;margin:0 auto 10px;animation:spn 1s linear infinite}
@@ -348,11 +347,20 @@ html body #guideD .fold.fold.fold{background:var(--plate)!important;border-radiu
 html body #guideD .row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0 4px!important}
 html body #guideD .btn.btn.btn{display:flex;align-items:center;justify-content:flex-start;text-align:left;min-height:58px;padding:10px 12px!important;font-size:15px;font-weight:600!important;color:#f2f2f4!important;background:#1d1e22!important;background-image:linear-gradient(rgba(255,255,255,.09),rgba(0,0,0,.16))!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:12px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 3px 0 #000,0 10px 22px var(--sh2)!important}
 html body #guideD .btn.btn.btn:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 0 #000,0 3px 8px rgba(0,0,0,.35)!important}
-/* オートモード：黒の立体タイル＋緑の三角（この画面でいちばん使ってほしい1つ） */
+/* シ3：自動のボタンの仲間（紺の立体＋細い線の▶）。主役は④の「自動でシフト表を作る」で、光が通るのはそこだけ */
 html body .autobar{margin:0 0 12px;gap:12px}
-html body .autobar #autoBtn.btn{position:relative;overflow:hidden;min-height:62px;padding:10px 12px 10px 22px!important;text-align:left;font-size:17px;font-weight:600;color:#f2f2f4;background:#1d1e22!important;background-image:linear-gradient(rgba(255,255,255,.09),rgba(0,0,0,.16))!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 3px 0 #000,0 10px 22px var(--sh2)!important;transition:transform .07s,box-shadow .07s}
-html body .autobar #autoBtn.btn::before{content:"";position:absolute;left:0;top:0;border-top:20px solid var(--tile-green);border-right:20px solid transparent}
-html body .autobar #autoBtn.btn:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 0 #000,0 3px 8px rgba(0,0,0,.35)!important}
+html body .autobar #autoBtn.btn,html body #p3 .btn.mkbtn.mkbtn{position:relative;overflow:hidden;display:flex;align-items:center;color:#fff!important;background:#22335a!important;background-image:linear-gradient(180deg,#3d5386 0%,#26375f 46%,#17223f 100%)!important;border:1px solid rgba(160,185,240,.38)!important;border-radius:12px;box-shadow:inset 0 1px 0 rgba(205,222,255,.6),0 4px 0 #0b1226,0 12px 24px var(--sh2)!important;transition:transform .07s,box-shadow .07s}
+html body .autobar #autoBtn.btn{gap:12px;justify-content:flex-start;min-height:60px;padding:10px 14px!important;text-align:left;font-size:17px;font-weight:700}
+html body #p3 .btn.mkbtn.mkbtn{justify-content:center;gap:14px;min-height:74px;padding:14px 12px!important;font-size:20px;letter-spacing:.03em}
+html body .autobar #autoBtn.btn:active,html body #p3 .btn.mkbtn.mkbtn:active{transform:translateY(4px);box-shadow:inset 0 1px 0 rgba(205,222,255,.3),0 0 0 #0b1226,0 3px 8px rgba(0,0,0,.35)!important}
+html body .autobar #autoBtn.btn::before,html body #p3 .mkbtn .pulse{content:"";flex:none;width:30px;height:30px;border:1.5px solid rgba(215,228,255,.85);border-radius:50%;box-sizing:border-box;animation:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e6eeff' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M9 6.5 17.5 12 9 17.5Z'/%3E%3C/svg%3E") center/20px no-repeat}
+html body #p3 .mkbtn .pulse{width:38px;height:38px;background-size:25px}
+html body #p3 .mkbtn::after{content:"";position:absolute;top:0;bottom:0;left:0;width:34%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(200,220,255,.05) 25%,rgba(225,236,255,.34) 50%,rgba(200,220,255,.05) 75%,transparent);transform:translateX(-120%) skewX(-18deg);animation:mkshine 5s ease-in-out infinite}
+@keyframes mkshine{0%,62%{transform:translateX(-120%) skewX(-18deg)}96%,100%{transform:translateX(330%) skewX(-18deg)}}
+html body #mkPop .pop.pop{color:#f2f5ff;background:#22335a!important;background-image:linear-gradient(180deg,#34487a,#1f2d50 45%,#141d36)!important;border:1px solid rgba(160,185,240,.38);border-radius:14px;box-shadow:inset 0 1px 0 rgba(205,222,255,.55),0 18px 40px rgba(0,0,0,.5)}
+html body #mkPop .pop .tip{color:#ccd7f2}html body #mkPop .pop .tm{color:#aebde2}
+html body #mkPop .spin{border:3px solid rgba(190,208,250,.2);border-top-color:#dce7ff;animation-duration:1.4s}
+@media (prefers-reduced-motion:reduce){html body #p3 .mkbtn::after{animation:none;opacity:0}html body #mkPop .spin{animation:none}}
 html body .autobar .sw{display:flex;align-items:center;gap:6px;min-height:44px;font-size:15px;font-weight:700}
 html body .autobar .sw input{width:24px;height:24px;accent-color:var(--pri)}
 /* ①〜⑤：黒の立体タイル。開いている所は、白い面＋黒い枠で沈んで見せる */
@@ -376,7 +384,7 @@ html body #guideD .row{grid-template-columns:repeat(4,1fr)}html body #monthbar.m
 <div id="verBar" hidden style="background:#fff4d6;border:2px solid #e0a000;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-weight:700">🔔 バージョンアップあり（<span id="verNew"></span>）　<button class="btn small" onclick="verUpdate()">更新する</button><div style="font-weight:400;font-size:13px;margin-top:4px">押すと新しい版に入れ替わります。入力したメンバーや休みはそのまま残ります。</div></div>
 <div class="tophead"><div class="sticker" aria-label="いすゞ首都圏"><span class="r"></span><span class="b">いすゞ首都圏</span></div><div id="baseTag" class="baseName" hidden></div><h1>シフト自動作成ツール<small>版 <span id="verNow">2026-11-28b</span></small><span class="hbtns"><button type="button" class="btn sub small vchk" onclick="verManual()" title="最新か確認" aria-label="最新か確認">🔄<span>最新</span></button><button type="button" class="btn sub small thbtn" id="thBtn" onclick="toggleTheme()" title="ダーク／ライト切り替え" aria-label="ダーク／ライト切り替え">🌙<span>ダーク</span></button><button type="button" class="btn sub small" id="admTop" onclick="admOpen()" title="管理者メニュー">🔑<span>管理者メニュー</span></button></span></h1></div>
 <details class="guide" id="guideD"><summary class="gtitle gsum">📖 はじめての方へ<span class="fold" role="button" aria-label="開く／閉じる"></span></summary><div class="gtext">使い方の説明（A4で1枚）と動画を見ながら、この画面を<b>上から順番に</b>設定してください。タブも <b>① → ② → ③ → ④</b> の順に進めます（<b>⑤</b>は便利な機能）。</div><div class="row" style="margin:6px 0 0"><button type="button" class="btn" style="background:#c4302b" onclick="playVid('media/hajimekata.mp4','はじめかた')">▶ はじめかた動画</button><button type="button" class="btn" style="background:#c4302b" onclick="playVid('media/tsukaikata.mp4','使い方')">▶ 使い方動画</button><a class="btn" href="manual/?v=24" style="text-decoration:none">使い方の説明を見る</a><a class="btn sub" href="manual/shift-manual.pdf?v=24" target="_blank" rel="noopener" style="text-decoration:none">🖨 使い方の印刷はこちら</a></div></details><script>(function(){const d=document.getElementById("guideD");let o=null;try{o=localStorage.getItem("guideOpen")}catch(e){}d.open=o===null?true:o==="1";d.querySelector("summary").addEventListener("click",e=>{if(!e.target.closest(".fold"))e.preventDefault()});d.addEventListener("toggle",()=>{try{localStorage.setItem("guideOpen",d.open?"1":"0")}catch(e){}})})()</script>
-<div class="autobar"><button type="button" id="autoBtn" class="btn" onclick="autoToggle()">🤖 オートモード</button><span id="autoSt"></span></div>
+<div class="autobar"><button type="button" id="autoBtn" class="btn" onclick="autoToggle()">オートモード</button><span id="autoSt"></span></div>
 <div class="tabs">
  <button id="t1" onclick="goTab(1)"><span class="n">①</span><span class="l">回送員<br>条件</span></button>
  <button id="t4" onclick="goTab(4)"><span class="n">②</span><span class="l">希望休<br>の表</span></button>
@@ -438,7 +446,7 @@ html body #guideD .row{grid-template-columns:repeat(4,1fr)}html body #monthbar.m
 <section id="p3" hidden>
  <div class="stepintro"><b class="t">④ シフト作成／印刷</b>「自動でシフト表を作る」を押すと表ができます。A案・B案・手動用から選び、必要ならマスをタップして直し、「正式なシフト表に採用」→「この表を印刷する」。</div>
  <div class="card">
-  <button class="btn next mkbtn" style="margin-top:4px" onclick="make()"><span class="pulse">▶</span>自動でシフト表を作る</button>
+  <button class="btn next mkbtn" style="margin-top:4px" onclick="make()"><span class="pulse" aria-hidden="true"></span>自動でシフト表を作る</button>
   <p style="margin:2px 0 12px;font-size:14px;line-height:1.5">押すと<b>自動でA案とB案</b>が作られます（30秒〜1分ほど）。条件によっては<b>A案だけ</b>の場合があります。</p>
   <button class="btn next" style="margin-top:0;background:#2f5fb3" onclick="makeManual()">✍ 手動で作る（希望休だけの表）</button>
   <p style="margin:2px 0 8px;font-size:14px;line-height:1.5">自動では作らず、希望休・有休・全体休だけが入った表に、<b>1から休みを入れて作る</b>モードです。</p>
@@ -1392,11 +1400,11 @@ async function reqCopy(){const L=REQS.filter(r=>!r.done);if(!L.length)return pop
 
 /* ---------- オートモード：ポップアップだけで希望休〜印刷まで ---------- */
 function autoOn(){try{return localStorage.getItem("autoMode")==="1"}catch(e){return false}}
-function autoDraw(){const on=autoOn();let ps=false;try{ps=localStorage.getItem("autoPaused")==="1"}catch(e){}$("autoBtn").textContent=on&&ps&&autoSaved()?"▶ オートモードに戻る（続きから）":on?"🤖 オートモードで進める":"🤖 オートモード";$("autoSt").innerHTML=`<label class="sw"><input type="checkbox" ${on?"checked":""} onchange="autoSet(this.checked)"> ${on?"オン":"オフ"}</label>`}
+function autoDraw(){const on=autoOn();let ps=false;try{ps=localStorage.getItem("autoPaused")==="1"}catch(e){}$("autoBtn").textContent=on&&ps&&autoSaved()?"オートモードに戻る（続きから）":on?"オートモードで進める":"オートモード";$("autoSt").innerHTML=`<label class="sw"><input type="checkbox" ${on?"checked":""} onchange="autoSet(this.checked)"> ${on?"オン":"オフ"}</label>`}
 function autoSet(v){try{localStorage.setItem("autoMode",v?"1":"0")}catch(e){}if(!v)autoClear();autoDraw();if(v)autoStart()}
 function autoToggle(){if(!autoOn())return pop("🤖","オートモード","ポップアップの案内に答えていくだけで、希望休の表 → 休みの入力 → シフト作成 → 印刷 まで進められます。<br>途中でいつでも「ここからは手動で進める」に切り替えられます",`<button class="btn big" onclick="autoSet(true)">オンにして始める</button><button class="lnk" onclick="obHide()">やめる</button>`);if(autoSaved())return pop("▶","オートモードに戻ります","止めた所から続けますか？",`<button class="btn big" onclick="obHide();autoResume()">続きから</button><button class="btn big sub" onclick="obHide();autoFresh()">最初から</button>`);autoStart()}
 const MAN=t=>`<button class="lnk" onclick="autoManual(${t})">ここからは手動で進める</button>`;
-function autoManual(t){obHide();goTab(t);try{localStorage.setItem("autoPaused","1")}catch(e){}autoDraw();pop("✋","手動に切り替えました","続きはこの画面で進めてください。<br>上の「▶ オートモードに戻る」を押すと、止めた所から続けられます")}
+function autoManual(t){obHide();goTab(t);try{localStorage.setItem("autoPaused","1")}catch(e){}autoDraw();pop("✋","手動に切り替えました","続きはこの画面で進めてください。<br>上の「オートモードに戻る」を押すと、止めた所から続けられます")}
 function AR(code){if(AUTO_HIST[AUTO_HIST.length-1]!==code)AUTO_HIST.push(code);try{localStorage.setItem("autoStep",JSON.stringify({c:code,ym:$("ym").value}));localStorage.removeItem("autoPaused")}catch(e){}autoDraw()}
 function autoSaved(){try{const j=JSON.parse(localStorage.getItem("autoStep")||"null");return j&&j.c?j:null}catch(e){return null}}
 function autoClear(){AUTO_HIST=[];try{localStorage.removeItem("autoStep");localStorage.removeItem("autoPaused")}catch(e){}autoDraw()}
