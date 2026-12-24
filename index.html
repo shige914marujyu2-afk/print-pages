@@ -324,6 +324,53 @@ html body .btn.sub.hcb.on{background:var(--tile-red)!important;background-image:
 @media screen and (min-width:960px){html{background:var(--bg)}html body{max-width:900px;margin:0 auto!important;padding-left:20px!important;padding-right:20px!important;box-sizing:border-box}html body .tabs{max-width:900px}html body .tophead .sticker{width:380px!important;flex:none}html body .tophead .baseName{font-size:32px;margin-right:12px}}
 /* ===== ここまで ===== */
 </style>
+<style id="topNavi">
+/* ===== シ1（2026-12-25）：トップだけ、回送ナビの今の形にそろえる。印刷と、①〜⑤の中身には効かせない ===== */
+@media screen{
+:root{--pri:#2e3644;--frm:#1c1c1e;--sh1:rgba(15,20,30,.55);--sh2:rgba(15,20,30,.28);--tile-green:#1fa463;--plate:#1c1c1e}
+html[data-theme=dark]{--pri:#2b4f8f;--frm:#9aa0a8;--sh1:rgba(0,0,0,.9);--sh2:rgba(0,0,0,.7);--plate:#3a3d44}
+/* ステッカー（赤い帯＋会社名）と、平らな拠点名。下の段に、ソフトの名前・版・3つのボタン */
+html body .tophead.tophead{flex-wrap:wrap;gap:0 10px;margin:0 0 14px}
+html body .tophead.tophead .sticker{flex:none;width:62%!important;height:62px!important;box-shadow:0 6px 0 var(--sh1),0 12px 22px var(--sh2)}
+html body .tophead.tophead .sticker .r{width:28px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+html body .tophead.tophead .sticker .b{background:var(--plate);background-image:linear-gradient(rgba(255,255,255,.16),rgba(255,255,255,0) 45%,rgba(0,0,0,.14));box-shadow:inset 0 1px 0 rgba(255,255,255,.35);font-size:22px!important;font-weight:600;letter-spacing:.08em!important}
+html body .tophead.tophead .baseName{flex:1;min-width:0;margin:0;text-align:center;font-size:26px;letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis}
+html body .tophead.tophead h1{flex:0 0 100%;display:flex;flex-flow:row wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:20px;text-align:left;font-size:13px!important}
+html body .tophead.tophead .hbtns{order:1;gap:8px;margin:0}
+html body .tophead.tophead h1 small{margin-right:auto}
+@media(max-width:600px){html body .tophead.tophead .hbtns{flex:0 0 100%}html body .tophead.tophead .hbtns .btn.sub.small{flex:1 1 auto!important;justify-content:center!important}}
+html body .tophead.tophead .hbtns .btn.sub.small{min-height:40px;padding:6px 10px!important;border-radius:12px!important;font-size:13px!important;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 3px 0 #000,0 8px 16px var(--sh2)!important}
+html body .tophead.tophead .hbtns .btn.sub.small span{display:inline}
+html body .tophead.tophead .hbtns #admTop.btn.sub.small{border-left:5px solid var(--tile-red)!important}
+/* はじめての方へ：白い札＋黒の立体タイル */
+html body #guideD.guide{background:var(--card)!important;border:1px solid var(--frm)!important;border-radius:12px;box-shadow:0 4px 14px var(--sh2);padding:12px;margin:0 0 18px}
+html body #guideD .fold.fold.fold{background:var(--plate)!important;border-radius:12px;padding:8px 14px;box-shadow:0 3px 0 var(--sh1)}
+html body #guideD .row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0 4px!important}
+html body #guideD .btn.btn.btn{display:flex;align-items:center;justify-content:flex-start;text-align:left;min-height:58px;padding:10px 12px!important;font-size:15px;font-weight:600!important;color:#f2f2f4!important;background:#1d1e22!important;background-image:linear-gradient(rgba(255,255,255,.09),rgba(0,0,0,.16))!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:12px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 3px 0 #000,0 10px 22px var(--sh2)!important}
+html body #guideD .btn.btn.btn:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 0 #000,0 3px 8px rgba(0,0,0,.35)!important}
+/* オートモード：黒の立体タイル＋緑の三角（この画面でいちばん使ってほしい1つ） */
+html body .autobar{margin:0 0 12px;gap:12px}
+html body .autobar #autoBtn.btn{position:relative;overflow:hidden;min-height:62px;padding:10px 12px 10px 22px!important;text-align:left;font-size:17px;font-weight:600;color:#f2f2f4;background:#1d1e22!important;background-image:linear-gradient(rgba(255,255,255,.09),rgba(0,0,0,.16))!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 3px 0 #000,0 10px 22px var(--sh2)!important;transition:transform .07s,box-shadow .07s}
+html body .autobar #autoBtn.btn::before{content:"";position:absolute;left:0;top:0;border-top:20px solid var(--tile-green);border-right:20px solid transparent}
+html body .autobar #autoBtn.btn:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 0 #000,0 3px 8px rgba(0,0,0,.35)!important}
+html body .autobar .sw{display:flex;align-items:center;gap:6px;min-height:44px;font-size:15px;font-weight:700}
+html body .autobar .sw input{width:24px;height:24px;accent-color:var(--pri)}
+/* ①〜⑤：黒の立体タイル。開いている所は、白い面＋黒い枠で沈んで見せる */
+html body .tabs.tabs.tabs{gap:6px;padding:6px 0 10px;margin-bottom:12px}
+html body .tabs.tabs.tabs button{border-radius:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 3px 0 #000,0 8px 14px var(--sh2)!important}
+html body .tabs.tabs.tabs button.on{background:#fff!important;background-image:linear-gradient(rgba(0,0,0,.07),rgba(255,255,255,0))!important;border:2px solid var(--frm)!important;color:#1c1c1e!important;transform:translateY(3px);box-shadow:inset 0 2px 5px rgba(0,0,0,.22)!important}
+/* 月を選ぶ枠：回送ナビの検索の枠と同じ形 */
+html body #monthbar.monthbar{min-height:56px;border:2px solid var(--frm);border-radius:12px;box-shadow:0 4px 14px var(--sh2);padding:6px 8px 6px 14px;font-size:15px;flex-wrap:nowrap;margin-bottom:16px}
+html body #monthbar .mbl{flex:1;min-width:0}
+html body #monthbar select{flex:none;font-size:20px;min-height:44px;border-radius:12px;border-color:var(--frm)}
+}
+@media screen and (min-width:960px){
+html body .tophead.tophead .sticker{width:54%!important}html body .tophead.tophead .sticker .b{font-size:26px!important}html body .tophead.tophead .baseName{font-size:30px;margin:0}
+html body .tophead.tophead h1{font-size:15px!important}html body .tophead.tophead .hbtns .btn.sub.small{font-size:14px!important;padding:6px 14px!important}
+html body #guideD .row{grid-template-columns:repeat(4,1fr)}html body #monthbar.monthbar{font-size:17px}
+}
+/* ===== シ1 ここまで ===== */
+</style>
 </head>
 <body>
 <div id="verBar" hidden style="background:#fff4d6;border:2px solid #e0a000;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-weight:700">🔔 バージョンアップあり（<span id="verNew"></span>）　<button class="btn small" onclick="verUpdate()">更新する</button><div style="font-weight:400;font-size:13px;margin-top:4px">押すと新しい版に入れ替わります。入力したメンバーや休みはそのまま残ります。</div></div>
