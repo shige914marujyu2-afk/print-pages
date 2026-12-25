@@ -1526,7 +1526,7 @@ function autoAdopt(){autoClear();const c=window.confirm;window.confirm=()=>true;
 function playVid(src,t){let v=$("vidBg");if(!v){v=document.createElement("div");v.id="vidBg";v.onclick=e=>{if(e.target===v)closeVid()};document.body.appendChild(v)}
  v.innerHTML=`<div class="vbox"><div class="vh"><b>▶ ${t}</b><button class="btn sub small" onclick="closeVid()">閉じる</button></div><video controls playsinline preload="auto"></video><div class="vf" id="vidMsg">読み込み中…（少し待ってください）</div></div>`;v.style.display="flex";
  const ve=v.querySelector("video");const done=u=>{if(!ve.isConnected)return;ve.src=u;$("vidMsg").textContent="音が出ます。下のつまみを動かすと、好きな所に戻せます";ve.play().catch(()=>{})};
- fetch(src+(src.includes("?")?"&":"?")+"v=20261225c",{credentials:"same-origin"}).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{window._vidURL=URL.createObjectURL(b);done(window._vidURL)}).catch(()=>done(src))}
+ fetch(src+(src.includes("?")?"&":"?")+"v=20261225d",{credentials:"same-origin"}).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{window._vidURL=URL.createObjectURL(b);done(window._vidURL)}).catch(()=>done(src))}
 function closeVid(){const v=$("vidBg");if(v){v.querySelector("video")&&v.querySelector("video").pause();v.style.display="none";v.innerHTML=""}if(window._vidURL){URL.revokeObjectURL(window._vidURL);window._vidURL=null}}
 let ADM=null;const ADM_VIDEO="media-admin/kanrisha.mp4";
 const SHIFT_URL="https://kaisou-shift.pages.dev",VIDEOS=[["はじめかた（ログイン後に見られます）","https://kaisou-shift.pages.dev/media/hajimekata.mp4"],["使い方","https://kaisou-shift.pages.dev/media/tsukaikata.mp4"]];let INV_TO="",ADM_CUR=null;
