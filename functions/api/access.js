@@ -2,43 +2,11 @@
 // 必要な設定（Cloudflare Pages の 設定 → 変数とシークレット）:
 //   CF_API_TOKEN : Access の アプリとポリシー 編集 権限のAPIトークン（シークレット）
 //   OWNER_EMAIL  : 持ち主のメール（管理者を増やす・減らすことができる人）
-const ACCT = "5c0946314d5211a39f463309bf43a6c9";
-const TEAM = "https://cool-shape-5099.cloudflareaccess.com";
-const MEMBER_POLICY = "c23a2025-4cd3-4a74-8101-a411597debc0";
-const ADMIN_POLICY_NAME = "shift-admins";
-const API = `https://api.cloudflare.com/client/v4/accounts/${ACCT}/access/policies`;
+import { who, dropKeys, forgetList, cf, emailsOf, low, MEMBER_POLICY, ADMIN_POLICY_NAME } from "../_auth.js";
 
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
-const low = e => String(e || "").trim().toLowerCase();
 const okMail = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 
-function b64u(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); }
-
-// Cloudflare Access のログイン証明（JWT）を確かめて、ログインしている人のメールを返す
-async function whoAmI(req) {
-  const tok = req.headers.get("cf-access-jwt-assertion") || (req.headers.get("cookie") || "").match(/CF_Authorization=([^;]+)/)?.[1];
-  if (!tok) return null;
-  const [h, p, sig] = tok.split(".");
-  if (!sig) return null;
-  const head = JSON.parse(new TextDecoder().decode(b64u(h)));
-  const pay = JSON.parse(new TextDecoder().decode(b64u(p)));
-  if (pay.iss !== TEAM) return null;
-  if (pay.exp && pay.exp * 1000 < Date.now()) return null;
-  const certs = await (await fetch(TEAM + "/cdn-cgi/access/certs", { cf: { cacheTtl: 3600 } })).json();
-  const jwk = (certs.keys || []).find(k => k.kid === head.kid);
-  if (!jwk) return null;
-  const key = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
-  const ok = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, b64u(sig), new TextEncoder().encode(h + "." + p));
-  return ok ? low(pay.email) : null;
-}
-
-async function cf(env, path, opt = {}) {
-  const r = await fetch(API + path, { ...opt, headers: { authorization: "Bearer " + env.CF_API_TOKEN, "content-type": "application/json" } });
-  const j = await r.json().catch(() => ({}));
-  if (!j.success) throw new Error("Cloudflare: " + ((j.errors || []).map(e => e.message).join(" / ") || r.status));
-  return j.result;
-}
-const emailsOf = pol => (pol.include || []).map(r => r.email && low(r.email.email)).filter(Boolean);
 async function putEmails(env, pol, list) {
   const body = {
     name: pol.name, decision: pol.decision || "allow",
@@ -71,7 +39,7 @@ const DEF_BASES = ["八王子", "東村山", "瑞穂"];
 async function getBases(env) { const v = env.SHIFT_KV && await env.SHIFT_KV.get("bases"); return v ? JSON.parse(v) : DEF_BASES; }
 
 export async function roleOf(request, env) {
-  const me = await whoAmI(request);
+  const { me } = await who(request, env);
   if (!me) return { me: null, role: "none" };
   if (!env.CF_API_TOKEN || !env.OWNER_EMAIL) return { me, role: "none" };
   if (me === low(env.OWNER_EMAIL)) return { me, role: "owner" };
@@ -81,8 +49,10 @@ export async function roleOf(request, env) {
 
 export async function onRequest({ request, env }) {
   try {
-    const me = await whoAmI(request);
-    if (!me) return J({ error: "ログインが確認できません" }, 401);
+    const w = await who(request, env), me = w.me;
+    if (!me) return w.why === "down" ? J({ error: "登録の確かめができませんでした。少し待ってから、もう一度押してください" }, 503) : J({ error: "ログインが切れています。シフト表を開き直してください" }, 401);
+    // 書き込みは、このアプリの画面から送られた物だけ受け取る
+    if (request.method !== "GET" && request.headers.get("origin") !== new URL(request.url).origin) return J({ error: "この画面からは送れません" }, 403);
     const url = new URL(request.url), op = url.searchParams.get("op");
     // だれでも（ログインした人）：使用承諾書の状態・同意する
     if (request.method === "GET" && op === "consent") { const c = await consentOf(env, me); return J({ ver: CONSENT_VER, agreed: !!c && c.ver === CONSENT_VER, at: c ? c.at : null, name: nameOf(await nameRec(env, me)) }); }
@@ -190,7 +160,11 @@ export async function onRequest({ request, env }) {
       }
       const e = low(email);
       if (!okMail(e)) return J({ error: "メールアドレスの形が正しくありません" }, 400);
-      if (action === "setName") {
+      if (action === "dropKeys") {
+        if (e === owner && me !== owner) return J({ error: "ソフト開発者の端末は外せません" }, 400);
+        if (e !== owner && !members.includes(e) && !admins.includes(e)) return J({ error: "登録利用者にいないメールです" }, 400);
+        await dropKeys(env, e);
+      } else if (action === "setName") {
         if (!members.includes(e)) return J({ error: "登録利用者にいないメールです" }, 400);
         await nameSet(env, e, "admin", cleanName(body.name));
       } else if (action === "addMember") {
@@ -201,6 +175,7 @@ export async function onRequest({ request, env }) {
         if (e === me) return J({ error: "自分は消せません" }, 400);
         members = emailsOf(await putEmails(env, mpol, members.filter(x => x !== e)));
         if (admins.includes(e)) await putEmails(env, apol, admins.filter(x => x !== e));
+        await dropKeys(env, e);
       } else if (action === "addAdmin" || action === "removeAdmin") {
         const ap = await adminPolicy(env, true);
         const cur = emailsOf(ap);
@@ -213,6 +188,7 @@ export async function onRequest({ request, env }) {
           await putEmails(env, ap, cur.filter(x => x !== e));
         }
       } else return J({ error: "不明な操作" }, 400);
+      forgetList();
     }
     const ap2 = await adminPolicy(env, false);
     const admins2 = ap2 ? emailsOf(ap2) : [];
