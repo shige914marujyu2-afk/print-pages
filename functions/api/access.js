@@ -3,6 +3,7 @@
 //   CF_API_TOKEN : Access の アプリとポリシー 編集 権限のAPIトークン（シークレット）
 //   OWNER_EMAIL  : 持ち主のメール（管理者を増やす・減らすことができる人）
 import { who, dropKeys, forgetList, cf, emailsOf, low, MEMBER_POLICY, ADMIN_POLICY_NAME } from "../_auth.js";
+import { checkData, fileType, badText } from "../_check.js";
 
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 const okMail = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
@@ -34,6 +35,11 @@ async function nameSet(env, e, k, v) { if (!env.SHIFT_KV) return; const r = awai
 const nameOf = r => r.self || r.admin || "";
 async function namesOf(env, list) { const o = {}; for (const e of list) { const n = nameOf(await nameRec(env, e)); if (n) o[e] = n; } return o; }
 const NOCONSENT = () => J({ error: "使用承諾書への同意が必要です", consent: true }, 403);
+
+async function dataNg(d) {
+  const w = await checkData(d);
+  return w === "char" ? J({ error: "データの中に、使えない記号があります。画面を更新してから、もう一度送ってください" }, 400) : w ? J({ error: "データの形が正しくありません" }, 400) : null;
+}
 
 const DEF_BASES = ["八王子", "東村山", "瑞穂"];
 async function getBases(env) { const v = env.SHIFT_KV && await env.SHIFT_KV.get("bases"); return v ? JSON.parse(v) : DEF_BASES; }
@@ -82,13 +88,15 @@ export async function onRequest({ request, env }) {
       if (body0.action === "sendData") {
         const d = String(body0.data || "");
         if (!/^S3:/i.test(d) || d.length > 2000000) return J({ error: "データの形が正しくありません" }, 400);
+        const ng = await dataNg(d); if (ng) return ng;
         const id = Date.now() + "-" + Math.random().toString(36).slice(2, 7);
-        await env.SHIFT_KV.put("inbox:" + id, JSON.stringify({ id, from: me, base: String(body0.base || "").slice(0, 20), n: +body0.n || 0, data: d, at: Date.now() }));
+        await env.SHIFT_KV.put("inbox:" + id, JSON.stringify({ id, from: me, base: String(body0.base || "").replace(/[<>"'`\\]/g, "").slice(0, 20), n: +body0.n || 0, data: d, at: Date.now() }));
         return J({ ok: true });
       }
       if (body0.action === "request") {
         const text = String(body0.text || "").slice(0, 10000);
-        const files = (Array.isArray(body0.files) ? body0.files : []).slice(0, 10).map(f => ({ name: String(f.name || "file").slice(0, 100), type: String(f.type || ""), data: String(f.data || "") }));
+        const files = (Array.isArray(body0.files) ? body0.files : []).slice(0, 10).map(f => ({ name: String(f.name || "file").slice(0, 100), type: fileType(String(f.name || "").slice(0, 100), String(f.type || "")), data: String(f.data || "") }));
+        if (files.some(f => !f.type || !/^[A-Za-z0-9+/=]*$/.test(f.data))) return J({ error: "送れないファイルがあります。写真・PDF・文字（txt）・表（csv・xls・xlsx）だけ送れます" }, 400);
         const size = files.reduce((a, f) => a + f.data.length, 0);
         if (!text.trim() && !files.length) return J({ error: "要望の文か、ファイルを入れてください" }, 400);
         if (size > 15000000) return J({ error: "ファイルが大きすぎます（合計10MBくらいまで）" }, 400);
@@ -142,10 +150,12 @@ export async function onRequest({ request, env }) {
         if (!env.SHIFT_KV) return J({ error: "データの保存場所がまだ設定されていません" }, 500);
         const name = String(body.base || "").trim().slice(0, 20);
         if (!name) return J({ error: "拠点名がありません" }, 400);
+        if (action !== "removeBase" && badText(name)) return J({ error: "拠点名に使えない記号があります" }, 400);
         let bases = await getBases(env);
         if (action === "saveData") {
           const d = String(body.data || "");
           if (!/^(S3|SHIFT[12]):/.test(d) || d.length > 2000000) return J({ error: "データの形が正しくありません" }, 400);
+          const ng = await dataNg(d); if (ng) return ng;
           const old = await env.SHIFT_KV.get("data:" + name);
           if (old) await env.SHIFT_KV.put("prev:" + name, old);
           await env.SHIFT_KV.put("data:" + name, JSON.stringify({ data: d, updated: Date.now(), by: me }));

@@ -449,7 +449,7 @@ html body #admBg .admInv{border:1.5px solid var(--frm);border-radius:12px}
 </head>
 <body>
 <div id="verBar" hidden style="background:#fff4d6;border:2px solid #e0a000;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-weight:700">🔔 バージョンアップあり（<span id="verNew"></span>）　<button class="btn small" onclick="verUpdate()">更新する</button><div style="font-weight:400;font-size:13px;margin-top:4px">押すと新しい版に入れ替わります。入力したメンバーや休みはそのまま残ります。</div></div>
-<div class="tophead"><div class="sticker" aria-label="いすゞ首都圏"><span class="r"></span><span class="b">いすゞ首都圏</span></div><div id="baseTag" class="baseName" hidden></div><h1>シフト自動作成ツール<small>版 <span id="verNow">2026-12-25g</span></small><span class="hbtns"><button type="button" class="btn sub small vchk" onclick="verManual()" title="最新か確認" aria-label="最新か確認">🔄<span>最新</span></button><button type="button" class="btn sub small thbtn" id="thBtn" onclick="toggleTheme()" title="ダーク／ライト切り替え" aria-label="ダーク／ライト切り替え">🌙<span>ダーク</span></button><button type="button" class="btn sub small" id="admTop" onclick="admOpen()" title="管理者メニュー">🔑<span>管理者メニュー</span></button></span></h1></div>
+<div class="tophead"><div class="sticker" aria-label="いすゞ首都圏"><span class="r"></span><span class="b">いすゞ首都圏</span></div><div id="baseTag" class="baseName" hidden></div><h1>シフト自動作成ツール<small>版 <span id="verNow">2026-12-25h</span></small><span class="hbtns"><button type="button" class="btn sub small vchk" onclick="verManual()" title="最新か確認" aria-label="最新か確認">🔄<span>最新</span></button><button type="button" class="btn sub small thbtn" id="thBtn" onclick="toggleTheme()" title="ダーク／ライト切り替え" aria-label="ダーク／ライト切り替え">🌙<span>ダーク</span></button><button type="button" class="btn sub small" id="admTop" onclick="admOpen()" title="管理者メニュー">🔑<span>管理者メニュー</span></button></span></h1></div>
 <details class="guide" id="guideD"><summary class="gtitle gsum">📖 はじめての方へ<span class="fold" role="button" aria-label="開く／閉じる"></span></summary><div class="gtext">使い方の説明（A4で1枚）と動画を見ながら、この画面を<b>上から順番に</b>設定してください。タブも <b>① → ② → ③ → ④</b> の順に進めます（<b>⑤</b>は便利な機能）。</div><div class="row" style="margin:6px 0 0"><button type="button" class="btn" style="background:#c4302b" onclick="playVid('media/hajimekata.mp4','はじめかた')">▶ はじめかた動画</button><button type="button" class="btn" style="background:#c4302b" onclick="playVid('media/tsukaikata.mp4','使い方')">▶ 使い方動画</button><a class="btn" href="manual/?v=25" style="text-decoration:none">使い方の説明を見る</a><a class="btn sub" href="manual/shift-manual.pdf?v=25" target="_blank" rel="noopener" style="text-decoration:none">🖨 使い方の印刷はこちら</a></div></details><script>(function(){const d=document.getElementById("guideD");let o=null;try{o=localStorage.getItem("guideOpen")}catch(e){}d.open=o===null?true:o==="1";d.querySelector("summary").addEventListener("click",e=>{if(!e.target.closest(".fold"))e.preventDefault()});d.addEventListener("toggle",()=>{try{localStorage.setItem("guideOpen",d.open?"1":"0")}catch(e){}})})()</script>
 <div class="autobar"><button type="button" id="autoBtn" class="btn" onclick="autoToggle()">オートモード</button><span id="autoSt"></span></div>
 <div class="tabs">
@@ -695,13 +695,25 @@ verCheck();document.addEventListener("visibilitychange",()=>{if(!document.hidden
 const WD="日月火水木金土";
 const DEF_PERIODS=[{name:"ゴールデンウィーク",from:"",to:""},{name:"お盆休み",from:"",to:""},{name:"年末年始",from:"",to:""}];
 const DEF_CFG={min:10,wdMax:11,beTarget:11,beMax:12,weekOff:2,maxRun:3,minPairs:1,tri:true,runFirst:false,periods:DEF_PERIODS};
+/* 外から来たデータの守り：画面で命令になりうる記号を、見た目の近い全角にかえる（漢字・かな・空白・かっこ・＆はそのまま）。
+   希望休の表の文（hopeText・hopeDef）は、出す所で必ず esc を通すので、書いたとおりに残す */
+const SAFE_C={"<":"＜",">":"＞",'"':"”","'":"’","`":"｀","\\":"＼"};
+function safeStr(s){return s.replace(/[<>"'`\\]/g,c=>SAFE_C[c]).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,"")}
+function safeData(v,top=true){if(typeof v==="string")return safeStr(v);if(Array.isArray(v))return v.map(x=>safeData(x,false));if(!v||typeof v!=="object")return v;
+ const o={};for(const k in v){if(k==="__proto__")continue;
+  if(top&&(k==="hopeText"||k==="hopeDef")){const h={};for(const q of ["top","left","right"])if(v[k]&&typeof v[k][q]==="string")h[q]=v[k][q];o[k]=v[k]?h:v[k];continue}
+  if(top&&(k==="months"||k==="past")&&v[k]&&typeof v[k]==="object"){o[k]={};for(const q in v[k])if(/^\d{4}-\d{1,2}$/.test(q))o[k][q]=safeData(v[k][q],false);continue}
+  o[safeStr(k)]=safeData(v[k],false)}return o}
 let S={members:[],months:{},cfg:{...DEF_CFG}};
-try{const s=JSON.parse(localStorage.getItem("shiftTool")||"null");if(s)S=s}catch(e){}
+try{const s=JSON.parse(localStorage.getItem("shiftTool")||"null");if(s)S=safeData(s)}catch(e){}
 S.cfg={...DEF_CFG,...(S.cfg||{})};if(!Array.isArray(S.cfg.periods))S.cfg.periods=JSON.parse(JSON.stringify(DEF_PERIODS));S.cfg.tri=true;S.cfg.runFirst=false;if(S.cfg.over){delete S.cfg.over.maxRun;delete S.cfg.over.minPairs}
 S.members=(S.members||[]).map(m=>({id:m.id||"",name:m.name||"",co:m.co||"",offDows:m.offDows||(m.sp?[2,3]:[]),wdPair:m.wdPair!=null?!!m.wdPair:!!m.sp,noIso:!!m.noIso,weOff:m.weOff??"",runMax:m.runMax!=null?m.runMax:(m.runLim===false?4:3),pairs:m.pairs!=null&&m.pairs!==""?+m.pairs:1,pairMode:m.pairMode!=null?m.pairMode:(m.wdPair?"wd":""),edge:m.edge||""}));
 function store(){try{localStorage.setItem("shiftTool",JSON.stringify(S))}catch(e){}}
 const $=id=>document.getElementById(id);
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+/* onclick="f('…')" の '…' の中に入れる時は、esc ではなくこちら */
+function jq(s){return esc(String(s).replace(/[\\']/g,"\\$&").replace(/[\r\n\u2028\u2029]/g," "))}
+
 
 /* ---------- タブ ---------- */
 function goTab(n){tab(n);if(n===5)setTimeout(drawCv,0);window.scrollTo(0,0);setTimeout(stickNames,80)}
@@ -767,7 +779,7 @@ function resetOver(){S.cfg.over={};store();drawCfg();$("cfgMsg").textContent="�
 /* ---------- 回送員 ---------- */
 const CO_DEF=["東西","グローバル","エクスプレス","ジャパン"];
 function coKey(c){return String(c||"").normalize("NFKC").replace(/\s/g,"")}
-function coList(){const seen=[];S.members.forEach(m=>{const k=coKey(m.co);if(k&&!seen.includes(k))seen.push(k)});const ord=(S.cfg.coOrder||[]).filter(k=>seen.includes(k));const rest=seen.filter(k=>!ord.includes(k)).sort((a,b)=>defRank(a)-defRank(b)||a.localeCompare(b,"ja"));return [...ord,...rest]}
+function coList(){const seen=[];S.members.forEach(m=>{const k=coKey(m.co);if(k&&!seen.includes(k))seen.push(k)});const ord=(Array.isArray(S.cfg.coOrder)?S.cfg.coOrder:[]).map(coKey).filter(k=>seen.includes(k));const rest=seen.filter(k=>!ord.includes(k)).sort((a,b)=>defRank(a)-defRank(b)||a.localeCompare(b,"ja"));return [...ord,...rest]}
 function defRank(k){const i=CO_DEF.findIndex(w=>k.includes(w));return i<0?99:i}
 function coRank(c){const k=coKey(c);const L=coList();const i=L.indexOf(k);return i<0?999:i}
 function memCmp(a,b){const ea=a.id===""?1:0,eb=b.id===""?1:0;if(ea!==eb)return ea-eb;if((S.cfg.sortMode||"co")==="co"){const r=coRank(a.co)-coRank(b.co);if(r)return r}return String(a.id).localeCompare(String(b.id),"ja",{numeric:true})}
@@ -775,7 +787,7 @@ function sortFinals(){for(const k in S.months){const f=S.months[k]&&S.months[k].
 function sortMembers(){S.members.sort(memCmp);sortFinals()}
 function setSortMode(v){S.cfg.sortMode=v;sortMembers();store();drawMembers();try{drawFinals()}catch(e){}}
 function coOrderPop(){const L=coList();if(!L.length)return pop("ℹ️","回送員がまだいません","");window._CO=L.slice();coDraw()}
-function coDraw(){const L=window._CO;obShow(`<div class="ico">↕️</div><h2>雇用区分の順番</h2><p>上から順に並びます（同じ区分の中は社員番号の小さい順）</p>${L.map((k,i)=>`<div style="display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;margin:6px 0;text-align:left"><b style="width:1.5em">${i+1}</b><span style="flex:1">${k}</span><button class="btn sub small" ${i?"":"disabled"} onclick="coMv(${i},-1)">▲</button><button class="btn sub small" ${i<L.length-1?"":"disabled"} onclick="coMv(${i},1)">▼</button></div>`).join("")}<button class="btn big" onclick="coSave()">この順番にする</button><button class="btn big sub" onclick="coReset()">標準に戻す</button><button class="lnk" onclick="obHide()">やめる</button>`)}
+function coDraw(){const L=window._CO;obShow(`<div class="ico">↕️</div><h2>雇用区分の順番</h2><p>上から順に並びます（同じ区分の中は社員番号の小さい順）</p>${L.map((k,i)=>`<div style="display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;margin:6px 0;text-align:left"><b style="width:1.5em">${i+1}</b><span style="flex:1">${esc(k)}</span><button class="btn sub small" ${i?"":"disabled"} onclick="coMv(${i},-1)">▲</button><button class="btn sub small" ${i<L.length-1?"":"disabled"} onclick="coMv(${i},1)">▼</button></div>`).join("")}<button class="btn big" onclick="coSave()">この順番にする</button><button class="btn big sub" onclick="coReset()">標準に戻す</button><button class="lnk" onclick="obHide()">やめる</button>`)}
 function coMv(i,d){const L=window._CO;[L[i],L[i+d]]=[L[i+d],L[i]];coDraw()}
 function coSave(){S.cfg.coOrder=window._CO.slice();S.cfg.sortMode="co";$("sortMode").value="co";sortMembers();store();drawMembers();try{drawFinals()}catch(e){}pop("✅","並び順を変えました","すべての表がこの順番になります")}
 function coReset(){delete S.cfg.coOrder;window._CO=coList();coDraw()}
@@ -830,9 +842,12 @@ function fat(o){const S1={members:o.m.map(a=>({id:a[0],name:a[1],co:a[2],offDows
    M.final={};M.finalSheet.mem.forEach((mb,i)=>{M.final[mb.id||("_"+mb.name)]=[];kinds[i].forEach((c,d0)=>{if(c)M.final[mb.id||("_"+mb.name)].push(d0+1)})});
    M.finalHol=[...Array(M.finalSheet.nd)].map((_,i)=>i+1).filter(d=>kinds.every(r=>r[d-1]==="co"))}
   S1.months[k]=M}return S1}
-async function packData(){try{if(window.fflate||window.CompressionStream){const b=b64e(await zip(JSON.stringify(slim(S)),"deflate-raw"));return "S3:"+b.length+":"+b}}catch(e){}return "SHIFT1:"+btoa(unescape(encodeURIComponent(js)))}
+/* 前に書き出した文字に使えない記号があれば、直した文字に作り直す（無ければそのまま） */
+async function cleanPack(t){try{const d=await unpackRaw(t),c=safeData(d);return JSON.stringify(d)===JSON.stringify(c)?t:await packData(c)}catch(e){return t}}
+async function packData(S0=S){try{if(window.fflate||window.CompressionStream){const b=b64e(await zip(JSON.stringify(slim(safeData(S0))),"deflate-raw"));return "S3:"+b.length+":"+b}}catch(e){}return "SHIFT1:"+btoa(unescape(encodeURIComponent(js)))}
 /* 貼り付けた文字から読み取る（改行・空白・分かれたメッセージもつなげる） */
-async function unpackData(raw){let t=String(raw).replace(/\s+/g,"").replace(/^([^:]*?)(s3:|shift1:|shift2:)/i,(m,a,b)=>a+b.toUpperCase());const k3=t.lastIndexOf("S3:");
+async function unpackData(raw){return safeData(await unpackRaw(raw))}
+async function unpackRaw(raw){let t=String(raw).replace(/\s+/g,"").replace(/^([^:]*?)(s3:|shift1:|shift2:)/i,(m,a,b)=>a+b.toUpperCase());const k3=t.lastIndexOf("S3:");
  if(k3>=0&&t.lastIndexOf("SHIFT")<k3){const m=t.slice(k3+3).match(/^(\d+):(.*)$/);if(!m)throw {msg:"文字の始めが足りません"};const n=+m[1];const b=m[2].replace(/[^A-Za-z0-9+/=]/g,"");
   if(b.length<n)throw {msg:`文字が途中で切れています（${n}文字のうち${b.length}文字だけ）。LINEなどで2つ以上に分かれていたら、全部を続けて貼り付けてください`};
   return fat(JSON.parse(await unzip(b64d(b.slice(0,n)),"deflate-raw")))}
@@ -984,10 +999,10 @@ function drawInput(){const t=$("inGrid");const mem=members();if(!mem.length){t.i
   h+=`<th class="tap ${w===6?"sat":w===0||Sh?"sun":""} ${w===0&&d>1?"wk":""} ${H?"hol":Sh?"shuku":""} ${(M.busy||[]).includes(d)?"bzh":(M.quiet||[]).includes(d)?"qth":""}" onclick="togHol(${d})">${d}<br>${H?"全":Sh?"祝":WD[w]}</th>`}
  h+="</tr>";
  for(const mb of mem){h+=`<tr><th class="nm">${esc(mb.name)}</th>`;const pv=M.prev[mb.id]||[];
-  for(let k=0;k<7;k++){const v=pv[k]===true?"k":pv[k];h+=`<td class="tap prev ${cellCls(v)}" onclick="togPrev('${esc(mb.id)}',${k})">${cellTxt(v)}</td>`}
+  for(let k=0;k<7;k++){const v=pv[k]===true?"k":pv[k];h+=`<td class="tap prev ${cellCls(v)}" onclick="togPrev('${jq(mb.id)}',${k})">${cellTxt(v)}</td>`}
   const mk=M.mark[mb.id]||{};
   for(let d=1;d<=nd;d++){const w=dow(d);const v=holOf(M).includes(d)?"co":mk[d];
-   h+=`<td class="tap ${w===0&&d>1?"wk":""} ${cellCls(v)}" onclick="togMark('${esc(mb.id)}',${d})">${cellTxt(v)}</td>`}
+   h+=`<td class="tap ${w===0&&d>1?"wk":""} ${cellCls(v)}" onclick="togMark('${jq(mb.id)}',${d})">${cellTxt(v)}</td>`}
   h+="</tr>"}
  t.innerHTML=h}
 function togHol(d){setTimeout(()=>{drawHolWeeks();drawBusy()},0);const M=cur();if(periodDays().includes(d)){$("p2msg").textContent="長い休みの日は「① 回送員・条件」で変えられます";return}const h=M.hol.indexOf(d),s=M.shuku.indexOf(d);
@@ -1360,22 +1375,22 @@ function obShow(h){window.OB_ON=true;$("ob").style.overscrollBehavior="contain";
 function obHide(){window.OB_ON=false;$("ob").style.display="none"}
 function baseTag(){const b=S.cfg&&S.cfg.base,t=$("baseTag");if(t){t.hidden=!b;t.textContent=b||""}}
 function obWelcome(){obShow(`<div class="ico">✅</div><h2>ログインできました</h2><p>シフト表を使えるようにします</p><button class="btn big" onclick="obBase()">はじめる</button>`)}
-async function obBase(next){OB_BASE="";obShow(`<div class="ico">📍</div><h2>拠点を選んでください</h2><p>読み込み中…</p>`);await loadBases();obShow(`<div class="ico">📍</div><h2>拠点を選んでください</h2>${BASES.map(b=>`<button class="btn big sub" onclick="obPick('${b.replace(/'/g,"")}','${next||""}')">${b}</button>`).join("")}${next?'<button class="lnk" onclick="obHide()">やめる</button>':''}`)}
+async function obBase(next){OB_BASE="";obShow(`<div class="ico">📍</div><h2>拠点を選んでください</h2><p>読み込み中…</p>`);await loadBases();obShow(`<div class="ico">📍</div><h2>拠点を選んでください</h2>${BASES.map(b=>`<button class="btn big sub" onclick="obPick('${jq(b)}','${next||""}')">${esc(b)}</button>`).join("")}${next?'<button class="lnk" onclick="obHide()">やめる</button>':''}`)}
 async function obPick(b,next){OB_BASE=b;if(next==="blank")return obBlank(b);
- obShow(`<div class="ico">⏳</div><h2>${b}のシフト表を準備中…</h2>`);
+ obShow(`<div class="ico">⏳</div><h2>${esc(b)}のシフト表を準備中…</h2>`);
  let j=null;try{j=await api("?op=data&base="+encodeURIComponent(b))}catch(e){}
- if(!j||!j.data){if(next==="set"){S.cfg.base=b;store();baseTag();return obDone(`${b}に設定しました`)}
-  return obShow(`<div class="ico">📭</div><h2>${b}のデータがまだありません</h2><p>管理者に連絡してください</p>${ADM?`<button class="btn big" onclick="obBlankGo('${b}')">白紙の表で始める</button>`:""}<button class="btn big sub" onclick="obBase()">もどる</button>`)}
+ if(!j||!j.data){if(next==="set"){S.cfg.base=b;store();baseTag();return obDone(`${esc(b)}に設定しました`)}
+  return obShow(`<div class="ico">📭</div><h2>${esc(b)}のデータがまだありません</h2><p>管理者に連絡してください</p>${ADM?`<button class="btn big" onclick="obBlankGo('${jq(b)}')">白紙の表で始める</button>`:""}<button class="btn big sub" onclick="obBase()">もどる</button>`)}
  if(!(await pullData(j,b)))return obShow(`<div class="ico">⚠️</div><h2>うまく入りませんでした</h2><p>管理者に連絡してください</p><button class="btn big" onclick="obBase()">もどる</button>`);
- obDone(`${b}のシフト表が<br>できました`)}
+ obDone(`${esc(b)}のシフト表が<br>できました`)}
 async function pullData(j,b){$("dataBox").value=j.data;const c=window.confirm;window.confirm=()=>true;const was=window.OB_ON;window.OB_ON=true;try{await importData()}catch(e){}finally{window.confirm=c;window.OB_ON=was}
  if(!members().length)return false;S.cfg.base=b;store();baseTag();setPulled(j.updated);$("dmsg").textContent="";return true}
 function obDone(t){obShow(`<div class="ico">🎉</div><h2>${t}</h2><button class="btn big" onclick="obHide();goTab(1);scrollTo(0,0)">使い始める</button>`)}
-function obBlank(b){obShow(`<div class="ico">🆕</div><h2>${b}の白紙の表</h2><p>回送員や入力は<b>全部消えて</b>、名前も入っていない空の表から始まります。<br>🔒 ロックされた過去のシフト表だけは残ります</p><button class="btn big" style="background:#b5323a" onclick="obBlankGo('${b}')">白紙の表で作る</button><button class="lnk" onclick="obHide()">やめる</button>`)}
+function obBlank(b){obShow(`<div class="ico">🆕</div><h2>${esc(b)}の白紙の表</h2><p>回送員や入力は<b>全部消えて</b>、名前も入っていない空の表から始まります。<br>🔒 ロックされた過去のシフト表だけは残ります</p><button class="btn big" style="background:#b5323a" onclick="obBlankGo('${jq(b)}')">白紙の表で作る</button><button class="lnk" onclick="obHide()">やめる</button>`)}
 function obBlankGo(b){setPulled(0);const old=S;S={members:[],months:{},cfg:{...DEF_CFG,periods:JSON.parse(JSON.stringify(DEF_PERIODS)),base:b}};try{keepLocked(old)}catch(e){}store();location.reload()}
 async function checkNew(){const b=S.cfg&&S.cfg.base;if(!b)return;let j=null;try{j=await api("?op=data&base="+encodeURIComponent(b))}catch(e){return}
- if(!j||!j.data)return;if(!members().length){window._NEWJ=j;return obShow(`<div class="ico">📥</div><h2>${b}のデータを入れますか？</h2><p>この端末はまだ空っぽです</p><button class="btn big" onclick="obNew()">データを入れる</button><button class="lnk" onclick="obHide()">白紙のまま使う</button>`)}if(!j.updated||j.updated<=pulled())return;
- obShow(`<div class="ico">🔔</div><h2>${b}の新しいデータがあります</h2><p>入れ替えると、この端末の内容は<br>管理者のデータに変わります</p><button class="btn big" onclick="obNew()">入れ替える</button><button class="lnk" onclick="setPulled(${j.updated});obHide()">今回は入れ替えない</button>`);window._NEWJ=j}
+ if(!j||!j.data)return;if(!members().length){window._NEWJ=j;return obShow(`<div class="ico">📥</div><h2>${esc(b)}のデータを入れますか？</h2><p>この端末はまだ空っぽです</p><button class="btn big" onclick="obNew()">データを入れる</button><button class="lnk" onclick="obHide()">白紙のまま使う</button>`)}if(!j.updated||j.updated<=pulled())return;
+ obShow(`<div class="ico">🔔</div><h2>${esc(b)}の新しいデータがあります</h2><p>入れ替えると、この端末の内容は<br>管理者のデータに変わります</p><button class="btn big" onclick="obNew()">入れ替える</button><button class="lnk" onclick="setPulled(${+j.updated||0});obHide()">今回は入れ替えない</button>`);window._NEWJ=j}
 async function obNew(){const j=window._NEWJ;obShow(`<div class="ico">⏳</div><h2>入れ替え中…</h2>`);if(await pullData(j,S.cfg.base))obDone("新しいデータに<br>なりました");else obShow(`<div class="ico">⚠️</div><h2>うまく入りませんでした</h2><button class="btn big" onclick="obHide()">閉じる</button>`)}
 window.addEventListener("load",()=>{baseTag();autoDraw();setTimeout(()=>{if(autoOn()&&!window.OB_ON&&members().length)autoStart()},1800);if(!location.protocol.startsWith("http"))return;if(!members().length&&!(S.cfg&&S.cfg.base))obWelcome();else if(!(S.cfg&&S.cfg.base))obBase("set");else checkNew()});
 </script>
@@ -1441,7 +1456,7 @@ window.addEventListener("load",()=>{baseTag();autoDraw();setTimeout(()=>{if(auto
 
 /* ---------- ⑤ 便利な機能 ---------- */
 function sendAsk(){if(!location.protocol.startsWith("http"))return pop("⚠️","ここでは送れません","");if(!members().length)return pop("📭","この端末にデータがありません","");
- popAsk("📤","作ったデータを管理者に送りますか？",`${(S.cfg&&S.cfg.base)||""} 回送員${members().length}人のデータです。<br>送っても、この端末の内容はそのまま残ります`,"送る",async()=>{try{await api("",{action:"sendData",data:await packData(),base:(S.cfg&&S.cfg.base)||"",n:members().length});pop("✅","管理者に送りました","修正・変更したデータは管理者に届きました。管理者が確かめて、みんなのデータに入れてくれます")}catch(e){pop("⚠️","送れませんでした",e.message)}},"#2f5fb3")}
+ popAsk("📤","作ったデータを管理者に送りますか？",`${esc((S.cfg&&S.cfg.base)||"")} 回送員${members().length}人のデータです。<br>送っても、この端末の内容はそのまま残ります`,"送る",async()=>{try{await api("",{action:"sendData",data:await packData(),base:(S.cfg&&S.cfg.base)||"",n:members().length});pop("✅","管理者に送りました","修正・変更したデータは管理者に届きました。管理者が確かめて、みんなのデータに入れてくれます")}catch(e){pop("⚠️","送れませんでした",e.message)}},"#2f5fb3")}
 function cvList(){const o=[];const ym=$("ym")&&$("ym").value;if(ym)o.push(["hope","希望休の表（"+ym.replace("-","年")+"月）"]);if(typeof PLANS!=="undefined"&&PLANS&&PLANS[PI]&&SET)o.push(["shift","作成中のシフト表（"+PLANS[PI].label+"）"]);for(const k of finalKeys())o.push(["final:"+k,"過去のシフト表 "+k.replace("-","年")+"月"]);return o}
 function drawCv(){const el=$("cvWhat");if(!el)return;const L=cvList();el.innerHTML=L.map(([v,t])=>`<option value="${v}">${t}</option>`).join("")||"<option>表がまだありません</option>"}
 if(!$("p5").hidden)drawCv();
@@ -1473,12 +1488,16 @@ function inboxDraw(){$("inboxN").hidden=!INBOX.length;$("inboxN").textContent=IN
  const nr=REQS.filter(r=>!r.done).length;$("reqN").hidden=!nr;$("reqN").textContent=nr;$("reqCard").hidden=!ADM||ADM.role!=="owner"&&!REQS.length;
  $("reqList").innerHTML=REQS.map(r=>`<div class="admRow" style="flex-wrap:wrap;${r.done?"opacity:.55":""}"><span style="white-space:pre-wrap">${fmtT(r.at)}　${esc(r.from)}<br>${esc(r.text||"")}${r.files.length?`<br><small>📎 ${r.files.map((f,i)=>`<a href="#" onclick="reqFile('${r.id}',${i});return false">${esc(f.name)}</a>`).join("、")}</small>`:""}</span><button type="button" class="btn sub small" onclick="reqDone('${r.id}')">${r.done?"未対応に戻す":"対応済み"}</button><button type="button" class="btn sub small" onclick="reqDel('${r.id}')">削除</button></div>`).join("")||"<div class='admD'>要望はありません</div>"}
 async function inboxItem(id){return api("?op=inboxItem&id="+encodeURIComponent(id))}
-function inboxAdopt(id){const x=INBOX.find(v=>v.id===id);if(!x)return;popAsk("💾",`${x.base||"拠点"}のデフォルトに登録しますか？`,`${esc(x.from)} さんのデータ（回送員${x.n}人）です。<br>登録すると、その拠点の全員の端末に「新しいデータがあります」と出ます`,"デフォルトに登録する",async()=>{const it=await inboxItem(id);const b=x.base||(S.cfg&&S.cfg.base)||BASES[0];const j=await admPost({action:"saveData",base:b,data:it.data});if(!j)return;await admPost({action:"inboxDel",id});await inboxLoad(true);pop("✅",`${b}のデフォルトに登録しました`,"ほかの端末には、次に開いたとき「新しいデータがあります」と出ます。<br>入れ替えると、このデータと同じ内容になります")},"#e07a1f")}
+function inboxAdopt(id){const x=INBOX.find(v=>v.id===id);if(!x)return;popAsk("💾",`${esc(x.base||"拠点")}のデフォルトに登録しますか？`,`${esc(x.from)} さんのデータ（回送員${x.n}人）です。<br>登録すると、その拠点の全員の端末に「新しいデータがあります」と出ます`,"デフォルトに登録する",async()=>{const it=await inboxItem(id);const b=x.base||(S.cfg&&S.cfg.base)||BASES[0];const j=await admPost({action:"saveData",base:b,data:await cleanPack(it.data)});if(!j)return;await admPost({action:"inboxDel",id});await inboxLoad(true);pop("✅",`${esc(b)}のデフォルトに登録しました`,"ほかの端末には、次に開いたとき「新しいデータがあります」と出ます。<br>入れ替えると、このデータと同じ内容になります")},"#e07a1f")}
 function inboxHere(id){popAsk("⬇","この端末に入れますか？","この端末の今の内容と入れ替わります（デフォルトは変わりません）","入れる",async()=>{const it=await inboxItem(id);await pullData({data:it.data,updated:pulled()},(S.cfg&&S.cfg.base)||it.base);drawAllSafe();pop("✅","この端末に入れました","")})}
 function inboxDel(id){popAsk("🗑","届いたデータを削除しますか？","元には戻せません","削除する",async()=>{await admPost({action:"inboxDel",id});inboxLoad(true)})}
 async function reqDone(id){await admPost({action:"reqDone",id});inboxLoad(true)}
 function reqDel(id){popAsk("🗑","要望を削除しますか？","","削除する",async()=>{await admPost({action:"reqDel",id});inboxLoad(true)})}
-async function reqFile(id,i){const a=await api("?op=reqs&full=1");const r=(a.items||[]).find(x=>x.id===id);if(!r)return;const f=r.files[i];const b=await (await fetch(`data:${f.type||"application/octet-stream"};base64,${f.data}`)).blob();const u=URL.createObjectURL(b);window.open(u,"_blank")||dl(b,f.name)}
+const IMG_T={png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",gif:"image/gif",webp:"image/webp",heic:"image/heic",heif:"image/heif",bmp:"image/bmp",avif:"image/avif",tif:"image/tiff",tiff:"image/tiff"};
+async function reqFile(id,i){const a=await api("?op=reqs&full=1");const r=(a.items||[]).find(x=>x.id===id);if(!r)return;const f=r.files[i];
+ const nm=String(f.name||"file"),ty=String(f.type||""),ex=(nm.match(/\.([A-Za-z0-9]+)$/)||[])[1],img=ex?IMG_T[ex.toLowerCase()]:Object.values(IMG_T).includes(ty)?ty:"";
+ let b;try{b=new Blob([b64d(String(f.data||""))],{type:img||"application/octet-stream"})}catch(e){return pop("⚠️","ファイルを開けませんでした","")}
+ if(!img)return dl(b,nm);const u=URL.createObjectURL(b);window.open(u,"_blank")||dl(b,nm)}
 function reqText(L){return "【シフト表への要望】\n"+L.map((r,i)=>`${i+1}. ${fmtT(r.at)} ${r.from}\n${r.text||"（文なし）"}${r.files.length?"\n添付："+r.files.map(f=>f.name).join("、"):""}`).join("\n\n")}
 const DEV_MAIL="shige914marujyu2@gmail.com";
 function reqMail(){const L=REQS.filter(r=>!r.done);if(!L.length)return pop("📭","未対応の要望はありません","");let t=reqText(L);if(t.length>1800)t=t.slice(0,1800)+"\n…（長いので途中まで。続きは「文をコピー」で貼り付けてください）";location.href="mailto:"+DEV_MAIL+"?subject="+encodeURIComponent("シフト表への要望（"+L.length+"件）")+"&body="+encodeURIComponent(t+"\n\n※写真・ファイルは管理者メニューの📎から保存して付けてください");setTimeout(()=>popAsk("✉️","メールを送れましたか？","送ったら、要望を「対応済み」にしておくと分かりやすいです","送った要望を対応済みにする",async()=>{for(const r of L){try{await api("",{action:"reqDone",id:r.id})}catch(e){}}inboxLoad(true)},"#1c7a43"),1500)}
@@ -1557,7 +1576,7 @@ function admInvTxt(){return `シフト表に登録しました。\n下のリン�
 function admInvite(i){INV_TO=ADM.members[i];admShowInv()}
 function admShowInv(){admGo("mem");$("admInvTo").textContent=INV_TO;$("admInv").hidden=false;$("admInv").scrollIntoView({block:"nearest"})}
 async function admSend(k){const t=admInvTxt();if(k==="mail")location.href="mailto:"+encodeURIComponent(INV_TO)+"?subject="+encodeURIComponent("シフト表の案内")+"&body="+encodeURIComponent(t);else if(k==="line")window.open("https://line.me/R/share?text="+encodeURIComponent(t),"_blank");else{try{await navigator.clipboard.writeText(t);pop("📋","案内の文をコピーしました","LINEやメールに貼り付けて送ってください")}catch(e){prompt("この文をコピーしてください",t)}}}
-async function admBasesDraw(){await loadBases();const cur=$("admPBase").value||(S.cfg&&S.cfg.base)||BASES[0];$("admPBase").innerHTML=BASES.map(b=>`<option${b===cur?" selected":""}>${b}</option>`).join("");$("admBases").innerHTML=BASES.map((b,i)=>`<div class="admRow"><span>${b}${b===(S.cfg&&S.cfg.base)?" <small>（この端末）</small>":""}</span><button type="button" class="btn sub small" onclick="admBaseDel(${i})">削除</button></div>`).join("");admLoadCur()}
+async function admBasesDraw(){await loadBases();const cur=$("admPBase").value||(S.cfg&&S.cfg.base)||BASES[0];$("admPBase").innerHTML=BASES.map(b=>`<option${b===cur?" selected":""}>${esc(b)}</option>`).join("");$("admBases").innerHTML=BASES.map((b,i)=>`<div class="admRow"><span>${esc(b)}${b===(S.cfg&&S.cfg.base)?" <small>（この端末）</small>":""}</span><button type="button" class="btn sub small" onclick="admBaseDel(${i})">削除</button></div>`).join("");admLoadCur()}
 function fmtT(t){if(!t)return"";const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`}
 async function admInfo(t){let d=null;try{d=await unpackData(t)}catch(e){}return d&&Array.isArray(d.members)?d:null}
 async function admShow(j,label){$("admPaste").value=(j&&j.data)||"";if(!j||!j.data){$("admPInfo").textContent=label+"：まだありません";return}const d=await admInfo(j.data);$("admPInfo").textContent=`${label}：回送員${d?d.members.length:"?"}人${j.updated?"・"+fmtT(j.updated)+" 保存":""}`}
@@ -1568,13 +1587,13 @@ async function admMode(m){ADM_MODE=m;document.querySelectorAll(".seg button").fo
  $("admPaste").value="";$("admPInfo").textContent="ここにデータを貼り付けてください";$("admPaste").focus()}
 function drawAllSafe(){try{ymList();loadMonth();drawMembers();drawCfg();drawFinals&&drawFinals()}catch(e){}}
 async function admLoadHere(){const b=$("admPBase").value,t=$("admPaste").value.replace(/\s+/g,"");const d=t&&await admInfo(t);if(!d)return pop("📋","枠にデータがありません","「デフォルトデータ」を押すか、貼り付けてください");
- popAsk("⬇",`この端末に入れますか？`,`${b}・回送員${d.members.length}人のデータです。<br>この端末の今の内容と入れ替わります`,"入れる",async()=>{await pullData({data:t,updated:(ADM_CUR&&ADM_CUR.updated)||Date.now()},b);drawAllSafe();admBasesDraw();pop("✅","この端末に入れました",`${b}・回送員${members().length}人`)})}
+ popAsk("⬇",`この端末に入れますか？`,`${esc(b)}・回送員${d.members.length}人のデータです。<br>この端末の今の内容と入れ替わります`,"入れる",async()=>{await pullData({data:t,updated:(ADM_CUR&&ADM_CUR.updated)||Date.now()},b);drawAllSafe();admBasesDraw();pop("✅","この端末に入れました",`${esc(b)}・回送員${members().length}人`)})}
 async function admLoadCur(){return admMode("def")}
 async function admLoadPrev(){const b=$("admPBase").value;let j=null;try{j=await api("?op=data&prev=1&base="+encodeURIComponent(b))}catch(e){}if(!j||!j.data)return pop("📭","1つ前のデフォルトはありません","");ADM_MODE="";document.querySelectorAll(".seg button").forEach(x=>x.classList.remove("on"));admShow(j,"1つ前のデフォルト（登録すると戻せます）")}
-async function admDistAsk(){const b=$("admPBase").value,t=$("admPaste").value.replace(/\s+/g,"");if(!t)return pop("📋","データがありません","貼り付けるか「この端末のデータ」を押してください");const d=await admInfo(t);if(!d)return pop("⚠️","データが読めません","最後まで全部貼り付けてください");
- popAsk("💾",`${b}のデフォルトにしますか？`,`回送員${d.members.length}人のデータです。<br><b>${b}を選んでいる人全員</b>に、次に開いたとき自動でデータが入ります`,"デフォルトにする",async()=>{const j=await admPost({action:"saveData",base:b,data:t});if(!j)return;let here="";if(b===(S.cfg&&S.cfg.base)){const mine=members().length?await packData():"";if(mine!==t){await pullData({data:t,updated:Date.now()+5000},b);drawAllSafe();here="<br>この端末にも入れました"}else setPulled(Date.now()+5000)}await admMode("def");pop("✅",`${b}のデフォルトに登録しました`,"この端末以外の全員の端末に、次に開いたとき「新しいデータがあります」と案内が出ます。<br>「入れ替える」を押すと、<b>この端末と同じ内容</b>になります"+here)},"#e07a1f")}
-async function admBase(action,name){name=String(name||"").trim();if(!name)return pop("📍","拠点名を入れてください","");const j=await admPost({action,base:name});if(!j)return;BASES=j.bases;$("admNewB").value="";admBasesDraw();pop("✅","拠点を追加しました",name)}
-function admBaseDel(i){const b=BASES[i];popAsk("🗑",`拠点「${b}」を削除しますか？`,"配っているデータも消えます","削除する",async()=>{const j=await admPost({action:"removeBase",base:b});if(j){BASES=j.bases;admBasesDraw();pop("✅","拠点を削除しました",b)}})}
+async function admDistAsk(){const b=$("admPBase").value,t=await cleanPack($("admPaste").value.replace(/\s+/g,""));if(!t)return pop("📋","データがありません","貼り付けるか「この端末のデータ」を押してください");const d=await admInfo(t);if(!d)return pop("⚠️","データが読めません","最後まで全部貼り付けてください");
+ popAsk("💾",`${esc(b)}のデフォルトにしますか？`,`回送員${d.members.length}人のデータです。<br><b>${esc(b)}を選んでいる人全員</b>に、次に開いたとき自動でデータが入ります`,"デフォルトにする",async()=>{const j=await admPost({action:"saveData",base:b,data:t});if(!j)return;let here="";if(b===(S.cfg&&S.cfg.base)){const mine=members().length?await packData():"";if(mine!==t){await pullData({data:t,updated:Date.now()+5000},b);drawAllSafe();here="<br>この端末にも入れました"}else setPulled(Date.now()+5000)}await admMode("def");pop("✅",`${esc(b)}のデフォルトに登録しました`,"この端末以外の全員の端末に、次に開いたとき「新しいデータがあります」と案内が出ます。<br>「入れ替える」を押すと、<b>この端末と同じ内容</b>になります"+here)},"#e07a1f")}
+async function admBase(action,name){name=String(name||"").trim();if(!name)return pop("📍","拠点名を入れてください","");const j=await admPost({action,base:name});if(!j)return;BASES=j.bases;$("admNewB").value="";admBasesDraw();pop("✅","拠点を追加しました",esc(name))}
+function admBaseDel(i){const b=BASES[i];popAsk("🗑",`拠点「${esc(b)}」を削除しますか？`,"配っているデータも消えます","削除する",async()=>{const j=await admPost({action:"removeBase",base:b});if(j){BASES=j.bases;admBasesDraw();pop("✅","拠点を削除しました",esc(b))}})}
 if(location.protocol.startsWith("http"))admLoad();
 </script>
 </body>
