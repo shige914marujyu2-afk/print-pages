@@ -1096,7 +1096,7 @@ function show(k){PI=k;drawPlanBtns();const {off}=PLANS[k];const KD=ensureKinds(P
   for(let d=1;d<=nd+1;d++){if(d>nd||off[i][d]){if(r>ShiftSolver.MR(P,i))segs.push([st0,d-1,r]);r=0;st0=d+1}else r++}
   for(const [a,b,L] of segs){const forced=!hopeI.has(i)&&P.W[i].some(w=>!w.flex&&w.hi===0&&w.b>=Math.max(1,a)&&w.a<=b);
    if(L>ShiftSolver.ABS(cfg))run5.push(b<1?`${mem[i].name}(前月のうちに${L}連勤)`:`${mem[i].name}(${a<1?"前月から":a+"日〜"}${b}日 ${L}連勤)`);
-   runNg.push(b<1?`${mem[i].name}(前月のうちに${L}連勤)`:`${mem[i].name}(${a<1?"前月から":a+"日〜"}${b}日 ${L}連勤${forced?"：希望休・全体休でその週の休みが埋まるため":""})`)}
+   runNg.push(b<1?`${mem[i].name}(前月のうちに${L}連勤)`:`${mem[i].name}(${a<1?"前月から":a+"日〜"}${b}日 ${L}連勤${forced?"：希望休・全体休・前月末の休みで、その週の休みが埋まるため":""})`)}
   for(const w of P.W[i]){let c=0;for(const d of w.free)if(off[i][d])c++;if(c>w.hi)wkNg.push(`${mem[i].name}：${w.a}〜${w.b}日の週は休みが${c-w.hi}日多い`);else if(c<w.lo)wkNg.push(`${mem[i].name}：${w.a}〜${w.b}日の週は休みが${w.lo-c}日足りない`)}
   const s=ShiftSolver.stats(P,i,off[i]);pairTxt.push(`${mem[i].name}${s.pairs}`);if(s.tri)triTxt.push(`${mem[i].name}${s.tri}`);
   if(s.pairs<ShiftSolver.MP(P,i))pairNg.push(mem[i].name);
@@ -1124,7 +1124,7 @@ function lowWhy(ds){const P=SET,out=[],wk=new Set();
   if(P.N-n<lo){out.push(`${d}日：希望休・有休が${n}人いるため、出られるのは${P.N-n}人です`);continue}
   const j=P.W[0].findIndex(w=>d>=w.a&&d<=w.b);if(j<0||wk.has(j))continue;wk.add(j);const {a,b}=P.W[0][j];let can=0,need=0;
   for(let i=0;i<P.N;i++)can+=P.W[i][j].free.length-P.W[i][j].lo;for(let x=a;x<=b;x++){const r=ShiftSolver.dayRange(P,x);if(r)need+=r.lo}
-  out.push(can<need?`${a}〜${b}日の週：週の休みと有休を引くと、出られるのは延べ${can}人。最低の人数には延べ${need}人いるので、${need-can}人足りません`:`${a}〜${b}日の週：希望休の重なりや連勤の決まりを先に守ったため、足りない日があります`)}
+  if(can<need)out.push(`${a}〜${b}日の週：週の休みと有休を引くと、出られるのは延べ${can}人。最低の人数には延べ${need}人いるので、${need-can}人足りません`)}
  return out}
 function decide(){if(!PLANS.length||!SET)return;const pl=PLANS[PI];const {off}=pl;const M=cur();const KD=ensureKinds(pl);const {nd}=ymParts();
  if(M.finalSheet&&!confirm(`この月はすでに「${M.finalSheet.label}」を採用しています。「${pl.label}」に置き換えますか？`))return;
