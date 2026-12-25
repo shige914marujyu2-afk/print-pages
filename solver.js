@@ -36,7 +36,7 @@ function prepare(P){
   const T=hc?Math.min(len+(7-len),(P.wkTotal&&P.wkTotal[a]!=null)?P.wkTotal[a]:K+hc):K;
   let lo,hi;
   if(len===7)lo=hi=Math.min(T,7);
-  else if(wi===0&&prevKnown[i]){let po=0;for(let q=len;q<7;q++)if(prevOff[i][q])po++;lo=hi=Math.min(len,Math.max(0,T-po))}
+  else if(wi===0&&prevKnown[i]){let po=0;for(let q=len;q<7;q++)if(prevOff[i][q]&&!(P.prevYu&&P.prevYu[i]&&P.prevYu[i][q]))po++;lo=hi=Math.min(len,Math.max(0,T-po))}
   else{lo=Math.max(0,T-(7-len));hi=Math.min(T,len)}
   /* 全体休が入った週は、休みが多くなってもエラーにしない */
   if(hc&&fix>hi){hi=fix;lo=Math.min(lo,hi)}

@@ -616,7 +616,7 @@ html body #admBg .admInv{border:1.5px solid var(--frm);border-radius:12px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="fflate.js?v=1"></script>
-<script src="solver.js?v=20261124c"></script>
+<script src="solver.js?v=20261225g"></script>
 <script>
 /* 新しい版があるか確かめる（入力データはブラウザに残るので、更新しても消えない） */
 let VER_NEW="";
@@ -972,7 +972,9 @@ function clearMonth(){if(!confirm("この月の入力（全体休・希望休・
 function autoPrev(){const {y,m}=ymParts();const pd=new Date(y,m-2,1);const P=S.months[pd.getFullYear()+"-"+(pd.getMonth()+1)];const M=cur();
  if(!P||!P.final)return;const pnd=new Date(pd.getFullYear(),pd.getMonth()+1,0).getDate();
  for(const mb of members()){if(!(mb.id in P.final))continue;const offs=P.final[mb.id]||[];
-  M.prev[mb.id]=[...Array(7)].map((_,k)=>offs.includes(pnd-6+k)?"k":"")}store()}
+  M.prev[mb.id]=prev7(P,mb.id,offs,pnd)}store()}
+/* 前月末の7日：休み＝k、有休＝y（有休は週2日の休みに数えない） */
+function prev7(P,id,offs,pnd){const f=P.finalSheet,i=f?f.mem.findIndex(m=>m.id===id):-1;return [...Array(7)].map((_,k)=>{const d=pnd-6+k;return !offs.includes(d)?"":i>=0&&f.kinds[i][d-1]==="y"?"y":"k"})}
 
 /* ---------- 休みの入力 ---------- */
 function drawInput(){const t=$("inGrid");const mem=members();if(!mem.length){t.innerHTML="<tr><td style='padding:12px'>先に「① 回送員・条件」で回送員を登録してください</td></tr>";return}
@@ -1009,12 +1011,12 @@ function pastStats(){const {y,m}=ymParts();const res={};for(let k=1;k<=6;k++){co
   const yy=d.getFullYear(),mm=d.getMonth()+1;const hs=new Set(P.finalHol||P.hol||[]);for(const id in P.final){const c=ShiftSolver.countBlocks(P.final[id],P.finalHol||P.hol);const r=res[id]||(res[id]={pairs:0,tri:0,dow:[0,0,0,0,0,0,0]});r.pairs+=c.pairs;r.tri+=c.tri;for(const x of (P.final[id]||[])){if(!hs.has(+x))r.dow[new Date(yy,mm-1,+x).getDay()]++}}}return res}
 function setup(){const M=cur(),{nd,dow}=ymParts();const mem=members();const N=mem.length;const hol=new Set(holOf(M));const shuku=new Set(M.shuku.filter(d=>!hol.has(d)));
  const busy=new Set((M.busy||[]).filter(d=>!hol.has(d))),quiet=new Set((M.quiet||[]).filter(d=>!hol.has(d)));
- const ps=pastStats();const fixed=[],prevRun=[],prevOff=[],prevKnown=[];
+ const ps=pastStats();const fixed=[],prevRun=[],prevOff=[],prevKnown=[],prevYu=[];
  for(let i=0;i<N;i++){const mk=M.mark[mem[i].id]||{};fixed[i]=[];for(let d=1;d<=nd;d++)fixed[i][d]=hol.has(d)?"co":mk[d]||null;
   const pv=(M.prev[mem[i].id]||Array(7).fill("")).map(Boolean);const known=pv.some(Boolean);let r=0;if(known)for(let k=6;k>=0&&!pv[k];k--)r++;
-  prevRun[i]=r;prevOff[i]=pv;prevKnown[i]=known}
+  prevYu[i]=(M.prev[mem[i].id]||[]).map(v=>v==="y");prevRun[i]=r;prevOff[i]=pv;prevKnown[i]=known}
  const need={};for(const d in (M.need||{}))if(!hol.has(+d)&&(busy.has(+d)||quiet.has(+d))&&+M.need[d]>0)need[+d]=+M.need[d];
- return {N,nd,dow,hol,shuku,busy,quiet,need,fixed,prevRun,prevOff,prevKnown,wkTotal:Object.fromEntries(holWeekList().map(w=>[w.a,w.val])),cfg:effCfg(),
+ return {N,nd,dow,hol,shuku,busy,quiet,need,fixed,prevRun,prevOff,prevKnown,prevYu,wkTotal:Object.fromEntries(holWeekList().map(w=>[w.a,w.val])),cfg:effCfg(),
   offDows:mem.map(m=>m.offDows),wdPair:mem.map(m=>m.pairMode==="wd"),wePair:mem.map(m=>m.pairMode==="we"),maxRunA:mem.map(m=>m.runMax===""||m.runMax==null?4:+m.runMax),minPairsA:mem.map(m=>m.pairs===""||m.pairs==null?1:+m.pairs),wantSets:mem.map((m,i)=>{const e="";if(!e)return [];const L=[];const prevLastOff=prevKnown[i]&&prevOff[i][6];if((e==="start")||(e==="either"&&!prevLastOff))L.push([1]);if(e==="end")L.push([nd]);return L}),noIso:mem.map(m=>!!m.noIso),weOff:mem.map(m=>null),names:mem.map(m=>m.name),
   pastPairs:mem.map(m=>(ps[m.id]||{}).pairs||0),pastTri:mem.map(m=>(ps[m.id]||{}).tri||0),pastDow:mem.map(m=>(ps[m.id]||{}).dow||[0,0,0,0,0,0,0]),mem}}
 function mkPop(st,tip,done){let bg=$("mkPop");if(!bg){bg=document.createElement("div");bg.id="mkPop";bg.innerHTML=`<div class="pop"><div class="spin"></div><div class="st"></div><div class="tip"></div><div class="tm"></div></div>`;document.body.appendChild(bg)}
@@ -1136,7 +1138,7 @@ function decide(){if(!PLANS.length||!SET)return;const pl=PLANS[PI];const {off}=p
  store();ymList();loadMonth();drawFinals();$("status").textContent=`${y}年${m}月は「過去のシフト表」に移りました。`;
  popMsg(`${pl.label}を${y}年${m}月の正式なシフト表に採用しました。\n「過去のシフト表」に移動します。`);
  setTimeout(()=>{const c=$("pastCard");if(c){c.scrollIntoView({behavior:"smooth",block:"start"});c.classList.add("flash");setTimeout(()=>c.classList.remove("flash"),2500)}},300)}
-function fillPrev(N,P,pnd){if(!N.prev)N.prev={};for(const id in P.final){const offs=P.final[id];N.prev[id]=[...Array(7)].map((_,k)=>offs.includes(pnd-6+k)?"k":"")}}
+function fillPrev(N,P,pnd){if(!N.prev)N.prev={};for(const id in P.final){const offs=P.final[id];N.prev[id]=prev7(P,id,offs,pnd)}}
 function mIdx(k){const [y,m]=String(k).split("-").map(Number);return y*12+m-1}
 /* 採用した一番新しい月（例：11月）とその前の月（10月）までは直せる。それより前（9月以前）はロック */
 function latestFinalIdx(){let L=-1;for(const k in S.months){if(S.months[k]&&S.months[k].finalSheet)L=Math.max(L,mIdx(k))}return L}
