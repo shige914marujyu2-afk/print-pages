@@ -429,6 +429,8 @@ html body #obCard .ico{font-size:44px}
 html body #obCard .lnk{min-height:44px;padding:8px 12px;font-size:15px}
 html body #popBg .pop button{margin-top:14px;min-height:52px}
 html body #popBg .pop .btn.sub{text-align:center!important;justify-content:center!important}
+/* シ2：縦長の動画も、窓からはみ出さず全部見える */
+html body #vidBg video{width:auto;max-width:100%;max-height:calc(100vh - 120px);max-height:calc(100dvh - 120px);margin:0 auto}
 /* ［戻る］（T5）：窓の左の端にくっつけた半円 */
 html body .gpf{display:flex;align-items:center;min-height:64px;margin:10px 0 0;position:relative}
 html body .gpf .lnk{flex:1;margin:0}html body .gpf:has(.t5b) .lnk{padding-right:32px}
