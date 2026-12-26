@@ -4,6 +4,7 @@
 //   OWNER_EMAIL  : 持ち主のメール（管理者を増やす・減らすことができる人）
 import { who, dropKeys, forgetList, cf, emailsOf, low, MEMBER_POLICY, ADMIN_POLICY_NAME } from "../_auth.js";
 import { checkData, fileType, badText } from "../_check.js";
+const REQ_MAX = 20;
 
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 const okMail = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
@@ -100,6 +101,10 @@ export async function onRequest({ request, env }) {
         const size = files.reduce((a, f) => a + f.data.length, 0);
         if (!text.trim() && !files.length) return J({ error: "要望の文か、ファイルを入れてください" }, 400);
         if (size > 15000000) return J({ error: "ファイルが大きすぎます（合計10MBくらいまで）" }, 400);
+        // 1人が1日（日本の日付）に送れる要望は REQ_MAX 件まで。数の鍵は2日で消える
+        const nk = "reqn:" + new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10) + ":" + me, cnt = +(await env.SHIFT_KV.get(nk)) || 0;
+        if (cnt >= REQ_MAX) return J({ error: "要望は1日に" + REQ_MAX + "件までです。また明日送ってください" }, 429);
+        try { await env.SHIFT_KV.put(nk, String(cnt + 1), { expirationTtl: 172800 }); } catch (e) { return J({ error: "続けて送れませんでした。少し待ってから、もう一度送ってください" }, 429); }
         const id = Date.now() + "-" + Math.random().toString(36).slice(2, 7);
         await env.SHIFT_KV.put("req:" + id, JSON.stringify({ id, from: me, text, files, at: Date.now(), done: false }));
         return J({ ok: true });
